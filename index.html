@@ -1035,6 +1035,7 @@ a.set-row:hover,button.set-row:hover,summary.set-row:hover{background:var(--rais
   .set-nav .set-nav-out{margin-top:12px;color:var(--danger)}
   .set-main{max-width:680px;min-width:0;display:flex;flex-direction:column}
   #setInvite{order:1;margin-top:28px} /* same order as the menu */
+  .set-main::after{content:"";order:2;height:30vh} /* room so the last sections can scroll up */
   /* sections are always open here, so their headers aren't buttons */
   .set-fold>summary{cursor:default}
   .set-fold>summary:hover{background:none}
@@ -4285,10 +4286,15 @@ wideSettings.addEventListener?.("change",syncSettingsLayout);
 document.querySelectorAll(".set-fold>summary").forEach(sm=>sm.addEventListener("click",e=>{if(wideSettings.matches)e.preventDefault();}));
 document.querySelector(".set-nav").addEventListener("click",e=>{
   const b=e.target.closest("[data-go]");if(!b)return;
+  // Highlight what you picked; sections near the bottom can't scroll to the top, so the scroll alone can't tell.
+  setSpyPausedUntil=Date.now()+900;
+  document.querySelectorAll(".set-nav [data-go]").forEach(x=>x.classList.toggle("on",x===b));
   $(b.dataset.go)?.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
 });
 // Highlight the section you're looking at.
+let setSpyPausedUntil=0;
 const setSpy=new IntersectionObserver(es=>{
+  if(Date.now()<setSpyPausedUntil)return;
   for(const en of es)if(en.isIntersecting)document.querySelectorAll(".set-nav [data-go]").forEach(b=>b.classList.toggle("on",b.dataset.go===en.target.id));
 },{root:document.querySelector('[data-page="settings"]'),rootMargin:"0px 0px -70% 0px"});
 ["foldProfile","foldPassword","setAppearance","pushSection","setInvite"].forEach(id=>$(id)&&setSpy.observe($(id)));
