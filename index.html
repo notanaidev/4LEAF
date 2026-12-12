@@ -970,6 +970,20 @@ a.link{color:inherit;text-decoration:underline;text-decoration-thickness:1px;tex
 .auth-legal{max-width:440px;margin:14px 0 0;text-align:center;font-size:13px}
 .auth-legal{color:var(--muted);line-height:1.6}
 .auth-legal a{color:var(--muted);text-decoration:underline}
+
+/* Reports */
+.report-preview{margin:0 0 14px;padding:10px 14px;border-left:3px solid var(--line-2);border-radius:4px;background:var(--raise);color:var(--muted);font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:120px;overflow:auto}
+.report-option[hidden]{display:none}
+.comment-report{color:var(--muted)}
+.msg-report{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;margin:-2px 0 6px 6px;padding:5px 10px;border-radius:999px;background:var(--raise);font-size:12.5px;font-weight:600;color:var(--danger)}
+.msg-report .i{width:14px;height:14px}
+.adm-excerpt{margin:0;padding:8px 12px;border-left:3px solid var(--line-2);border-radius:4px;background:var(--raise);white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
+.adm-kind{align-self:flex-start;padding:2px 8px;border-radius:999px;background:var(--raise-2);font-size:11.5px;font-weight:700;text-transform:capitalize}
+
+/* Invites */
+.auth-invite{display:flex;align-items:center;gap:10px;align-self:flex-start;margin-bottom:20px;padding:8px 16px 8px 8px;border-radius:999px;background:var(--raise);border:1px solid var(--line-2);font-size:14.5px}
+.auth-invite[hidden]{display:none}
+.settings-p{margin:0 0 12px;color:var(--muted);font-size:14px}
 </style>
 </head>
 
@@ -1250,6 +1264,11 @@ a.link{color:inherit;text-decoration:underline;text-decoration-thickness:1px;tex
       <button class="btn btn-primary btn-block" id="profileSave">Save changes</button>
     </form>
     <div class="settings-section">
+      <h2 class="settings-h">Invite friends</h2>
+      <p class="settings-p">Send your link to friends. When they join with it, they follow you automatically.</p>
+      <button class="btn btn-sun" type="button" onclick="inviteFriends()"><svg class="i"><use href="#i-users"/></svg>Share invite link</button>
+    </div>
+    <div class="settings-section">
       <h2 class="settings-h">Appearance</h2>
       <div class="segs theme-segs" role="radiogroup" aria-label="Theme">
         <button type="button" role="radio" data-theme-opt="dark" onclick="setTheme('dark')"><svg class="i"><use href="#i-moon"/></svg>Dark</button>
@@ -1287,6 +1306,7 @@ a.link{color:inherit;text-decoration:underline;text-decoration-thickness:1px;tex
     <button class="icon-btn dialog-close" type="button" onclick="closeModal('authModal')" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button>
   </header>
   <div class="auth-scroll"><div class="auth-body">
+    <div class="auth-invite" id="authInvite" hidden></div>
     <h1 id="authTitle">Welcome back</h1>
     <p class="auth-lede" id="authSub">Sign in to like, comment, follow and post.</p>
     <p class="message" id="authMessage" role="status"></p>
@@ -1393,16 +1413,20 @@ a.link{color:inherit;text-decoration:underline;text-decoration-thickness:1px;tex
 </div>
 
 <div class="overlay" id="reportModal" onclick="if(event.target===this)closeModal('reportModal')">
-  <div class="dialog" role="dialog" aria-label="Report video">
+  <div class="dialog" role="dialog" aria-labelledby="reportTitle">
     <button class="icon-btn dialog-close" onclick="closeModal('reportModal')" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button>
-    <h2>Report video</h2>
-    <p class="sub">Tell us what's wrong. We review every report.</p>
+    <h2 id="reportTitle">Report video</h2>
+    <p class="sub">Tell us what's wrong. We review every report, and the person isn't told who reported them.</p>
+    <blockquote class="report-preview" id="reportPreview" hidden></blockquote>
     <form id="reportForm">
       <label class="report-option"><input type="radio" name="reason" value="spam" required><span>Spam or scam</span></label>
       <label class="report-option"><input type="radio" name="reason" value="harassment"><span>Harassment or bullying</span></label>
-      <label class="report-option"><input type="radio" name="reason" value="inappropriate"><span>Inappropriate content</span></label>
-      <label class="report-option"><input type="radio" name="reason" value="misinformation"><span>Misinformation</span></label>
-      <label class="report-option"><input type="radio" name="reason" value="other"><span>Other</span></label>
+      <label class="report-option"><input type="radio" name="reason" value="hate"><span>Hate or threats</span></label>
+      <label class="report-option"><input type="radio" name="reason" value="inappropriate"><span>Sexual or violent content</span></label>
+      <label class="report-option"><input type="radio" name="reason" value="private info"><span>Sharing private info</span></label>
+      <label class="report-option" data-for="profile"><input type="radio" name="reason" value="impersonation"><span>Pretending to be someone</span></label>
+      <label class="report-option" data-for="video"><input type="radio" name="reason" value="stolen"><span>Reposted someone else's video</span></label>
+      <label class="report-option"><input type="radio" name="reason" value="other"><span>Something else</span></label>
       <button class="btn btn-primary btn-block" style="margin-top:16px">Submit report</button>
     </form>
   </div>
@@ -1507,7 +1531,7 @@ let pageOffset = 0, hasMore = true, loadingMore = false;
 let commentChannel = null;
 let videoChannel = null;
 const pendingLiveVideos = new Map();
-let reportTargetId = null;
+let reportTarget = null;
 let lastFocus = null;
 
 const $ = id => document.getElementById(id);
@@ -1671,6 +1695,9 @@ window.addEventListener("hashchange",route);
 function openAuth(signUp=false){
   if(currentUser)return;
   setAuthMode(signUp);
+  const inv=pendingInvite();
+  $("authInvite").hidden=!(inv&&profiles[inv]);
+  if(inv&&profiles[inv])$("authInvite").innerHTML=`${avatarHTML(profiles[inv],"md")}<span><b>${escapeHTML(shownName(inv))}</b> invited you to 4leaf</span>`;
   // The same poster wall as the welcome screens, behind the form.
   if(!$("authWall").childElementCount&&allVideos.length)
     $("authWall").innerHTML=allVideos.slice(0,24).map(v=>`<img src="${escapeHTML(posterURL(v))}" alt="" loading="lazy">`).join("");
@@ -1767,6 +1794,7 @@ async function updateAccount(){
       await (userDataLoad=Promise.all([loadMyProfile(),loadMyLikes(),loadMySaved(),loadMyFollowing(),loadMyBlocks(),loadAdmin()]));
       updateLikeUI();
       maybeOnboard();
+      applyInvite(); // signed in after opening someone's invite link
       syncPush();
       watchInbox();
       if(routeReady)route();
@@ -2824,25 +2852,32 @@ async function blockUser(uid){
 }
 
 // ---------- Reports ----------
-function reportVideo(id){
+function reportVideo(id){openReport("video",id);}
+// kind: video | comment | message | profile. preview: the text being reported, shown so it's clear which one.
+function openReport(kind,id,preview=""){
   if(!currentUser){openAuth();return;}
-  reportTargetId=id;
+  reportTarget={kind,id};
   $("reportForm").reset();
+  $("reportTitle").textContent={video:"Report video",comment:"Report comment",message:"Report message",profile:"Report account"}[kind];
+  $("reportPreview").textContent=preview;$("reportPreview").hidden=!preview;
+  document.querySelectorAll("#reportForm [data-for]").forEach(o=>{o.hidden=o.dataset.for!==kind;});
   closeModal("detailsModal");
   openModal("reportModal");
 }
 $("reportForm").addEventListener("submit",async e=>{
   e.preventDefault();
-  if(!db||!currentUser||!reportTargetId)return;
+  if(!db||!currentUser||!reportTarget)return;
   const reason=new FormData(e.target).get("reason");
   if(!reason)return;
+  const {kind,id}=reportTarget;
   try{
-    const {error}=await db.from("reports").insert({reporter_id:currentUser.id,video_id:reportTargetId,reason:String(reason).slice(0,500)});
+    // The database fills in who it's about and keeps a copy of the reported text.
+    const {error}=await db.from("reports").insert({reporter_id:currentUser.id,[kind+"_id"]:id,reason:String(reason).slice(0,500)});
     if(error)throw error;
     closeModal("reportModal");
-    toast("Report submitted. Thank you.");
-  }catch(err){toast("Couldn't submit report");}
-  reportTargetId=null;
+    toast("Report sent. Thank you.");
+  }catch(err){toast(/too many/i.test(err.message)?"You've sent a lot of reports. Try again later.":"Couldn't send report");}
+  reportTarget=null;
 });
 
 // ---------- Delete video ----------
@@ -2883,7 +2918,7 @@ function commentHTML(c){
     <div class="comment-body"><div class="comment-head"><button class="c-user" data-user="${uid}">${escapeHTML(shownName(c.user_id))}</button>${c.user_id===owner?` <span class="creator-tag">Creator</span>`:""}${to}</div>
     <div class="comment-text" data-body="${escapeHTML(c.body)}">${captionHTML(c.body)}</div>
     ${c.image_path||c.gif_url?`<img class="comment-img" src="${escapeHTML(c.image_path?commentImageURL(c.image_path):c.gif_url)}" alt="GIF from ${escapeHTML(nameOf(c.user_id))}" loading="lazy" data-full="${escapeHTML(c.image_path?commentImageURL(c.image_path,true):c.gif_url)}">`:""}
-    <div class="comment-meta">${timeAgo(c.created_at)}${c.edited_at?`<span class="comment-edited">Edited</span>`:""}${votesHTML(c)}${heartHTML(c,owner)}${reply&&mine?"":`<button data-reply>Reply</button>`}${!reply&&currentUser&&owner===currentUser.id?`<button data-pin>Pin</button>`:""}${mine?`<button data-edit="${escapeHTML(c.id)}">Edit</button>`:""}${mine||(currentUser&&owner===currentUser.id)?`<button class="comment-del" data-del="${escapeHTML(c.id)}">Delete</button>`:""}</div>
+    <div class="comment-meta">${timeAgo(c.created_at)}${c.edited_at?`<span class="comment-edited">Edited</span>`:""}${votesHTML(c)}${heartHTML(c,owner)}${reply&&mine?"":`<button data-reply>Reply</button>`}${!reply&&currentUser&&owner===currentUser.id?`<button data-pin>Pin</button>`:""}${mine?`<button data-edit="${escapeHTML(c.id)}">Edit</button>`:""}${mine||(currentUser&&owner===currentUser.id)?`<button class="comment-del" data-del="${escapeHTML(c.id)}">Delete</button>`:""}${currentUser&&!mine?`<button class="comment-report" data-report-c="${escapeHTML(c.id)}">Report</button>`:""}</div>
     ${reply?"":`<div class="replies" hidden></div><button class="replies-toggle" type="button" aria-expanded="false" hidden><svg class="i"><use href="#i-chev-down"/></svg><span></span></button>`}</div></div>`;
 }
 // Comment votes: the like count is public, dislikes only change your own button.
@@ -3257,6 +3292,8 @@ $("commentList").addEventListener("click",async e=>{
     toast("Comment updated");
     return;
   }
+  const rc=e.target.closest("[data-report-c]");
+  if(rc){openReport("comment",rc.dataset.reportC,rc.closest(".comment")?.querySelector(".comment-text")?.dataset.body||"");return;}
   const b=e.target.closest("[data-del]");
   if(!b||!db||!currentUser)return;
   // Your own comments, or any comment on your video (the database checks which).
@@ -3308,6 +3345,36 @@ function tileHTML(v,showPin=false){
   </button>`;
 }
 const emptyNote=(ico,title,text,extra="")=>`<div class="empty">${icon(ico)}<strong>${title}</strong>${text}${extra}</div>`;
+// ---------- Invites ----------
+// 4leaf.pages.dev/?invite=<user id>. A new person who signs up through it follows the inviter automatically.
+const INVITE_KEY="4leaf_invite",UUID_RE=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+function pendingInvite(){try{return localStorage.getItem(INVITE_KEY);}catch{return null;}}
+function inviteFriends(){
+  if(!currentUser){openAuth();return;}
+  const url=`${location.origin}${location.pathname}?invite=${currentUser.id}`;
+  const text=`Join me on 4leaf, short videos picked for you`;
+  if(navigator.share)navigator.share({title:"4leaf",text,url}).catch(()=>{});
+  else navigator.clipboard.writeText(url).then(()=>toast("Invite link copied"),()=>toast(url));
+}
+async function handleInviteLink(){
+  const params=new URLSearchParams(location.search),inv=params.get("invite");
+  if(!inv)return;
+  params.delete("invite");
+  const rest=params.toString();
+  history.replaceState(null,"",location.pathname+(rest?"?"+rest:"")+location.hash);
+  if(!UUID_RE.test(inv))return;
+  if(currentUser){if(inv!==currentUser.id)openUserProfile(inv);return;}
+  try{localStorage.setItem(INVITE_KEY,inv);}catch{}
+  await needProfiles([inv]);
+  openAuth(true);
+}
+// Called once the signed-in person has a profile (new sign-ups get one on the welcome screen).
+async function applyInvite(){
+  const inv=pendingInvite();
+  if(!inv||!currentUser||!profiles[currentUser.id])return;
+  try{localStorage.removeItem(INVITE_KEY);}catch{}
+  if(inv!==currentUser.id&&!following.has(inv)&&!blocked.has(inv))await toggleFollow(inv);
+}
 function shareProfile(uid){
   const url=location.origin+location.pathname+"#/u/"+uid;
   if(navigator.share)navigator.share({url}).catch(()=>{});
@@ -3338,11 +3405,11 @@ async function renderProfile(uid){
   $("userProfileLinks").hidden=!links.length;
   $("userProfileActions").dataset.uid=uid;
   $("userProfileActions").innerHTML=(mine
-    ?`<a class="btn btn-ghost" href="#/settings">Edit profile</a>`
+    ?`<a class="btn btn-ghost" href="#/settings">Edit profile</a><button class="btn btn-sun" onclick="inviteFriends()">${icon("users")}Invite friends</button>`
     :currentUser?`<button class="btn ${isFollowing?"btn-ghost following":"btn-sun"}" data-action="follow" data-uid="${u}" onclick="toggleFollow('${u}')">${followLabel(uid)}</button>`
     :`<button class="btn btn-sun" onclick="openAuth()">Follow</button>`)
     +`<button class="btn btn-ghost" onclick="shareProfile('${u}')">Share profile</button>`
-    +(currentUser&&!mine?`<button class="btn btn-ghost icon-only" onclick="blockUser('${u}');go('#/')" aria-label="Block @${escapeHTML(p.username)}">${icon("block")}</button>`:"");
+    +(currentUser&&!mine?`<button class="btn btn-ghost icon-only" onclick="openReport('profile','${u}','@${escapeHTML(p.username)}')" aria-label="Report @${escapeHTML(p.username)}" title="Report">${icon("flag")}</button><button class="btn btn-ghost icon-only" onclick="blockUser('${u}');go('#/')" aria-label="Block @${escapeHTML(p.username)}" title="Block">${icon("block")}</button>`:"");
   if(currentUser&&!mine&&isFollowing)db.from("follows").select("*",{count:"exact",head:true}).eq("follower_id",uid).eq("following_id",currentUser.id).then(r=>{
     const box=$("userProfileActions");
     if(!r.count||box.dataset.uid!==uid||blocked.has(uid)||box.querySelector(".dm-btn"))return;
@@ -3753,6 +3820,15 @@ function chatTap(target){
   if(card){if(dmVideos[card.dataset.video])jumpToVideo(card.dataset.video);return true;}
   const b=target.closest(".msg.me");
   if(b){startEditing(b.dataset.mid);return true;}
+  const r=target.closest("[data-report-m]");
+  if(r){openReport("message",r.dataset.reportM,chatMsgs.get(r.dataset.reportM)?.body||"");r.remove();return true;}
+  const theirs=target.closest(".msg:not(.me)");
+  if(theirs&&!target.closest("a,img")){
+    const open=theirs.nextElementSibling?.matches(".msg-report");
+    $("chatLog").querySelectorAll(".msg-report").forEach(x=>x.remove());
+    if(!open)theirs.insertAdjacentHTML("afterend",`<button class="msg-report" type="button" data-report-m="${escapeHTML(theirs.dataset.mid)}">${icon("flag")}Report</button>`);
+    return true;
+  }
   return false;
 }
 $("chatLog").addEventListener("click",e=>chatTap(e.target));
@@ -3992,15 +4068,20 @@ async function renderAdmin(){
     renderAdminUsers("");
     return;
   }
-  let videos=[],groups=new Map();
+  let videos=[],groups=new Map(),others=[];
   if(tab==="reports"){
     const {data,error}=await db.from("reports").select("*").order("created_at",{ascending:false}).limit(300);
     if(error){body.innerHTML=emptyNote("search-x","Couldn't load reports",escapeHTML(error.message));return;}
+    // Group reports about the same thing. Comments/messages that were since deleted keep their copied text.
+    const byTarget=new Map();
     for(const r of data||[]){
-      const g=groups.get(r.video_id)||{n:0,last:r.created_at,reasons:{}};
-      g.n++;g.reasons[r.reason]=(g.reasons[r.reason]||0)+1;groups.set(r.video_id,g);
+      const key=r.video_id?"v:"+r.video_id:r.comment_id?"c:"+r.comment_id:r.message_id?"m:"+r.message_id:r.profile_id?"p:"+r.profile_id:"gone:"+r.id;
+      const g=byTarget.get(key)||{key,kind:r.kind,n:0,last:r.created_at,reasons:{},ids:[],r};
+      g.n++;g.reasons[r.reason]=(g.reasons[r.reason]||0)+1;g.ids.push(r.id);byTarget.set(key,g);
     }
+    for(const g of byTarget.values()){if(g.r.video_id)groups.set(g.r.video_id,g);else others.push(g);}
     if(groups.size){const res=await db.from("videos").select("*").in("id",[...groups.keys()]);videos=res.data||[];}
+    await needProfiles(others.map(g=>g.r.reported_user_id));
   }else{
     const res=await db.from("videos").select("*").not("hidden_at","is",null).order("hidden_at",{ascending:false}).limit(100);
     videos=res.data||[];
@@ -4009,16 +4090,34 @@ async function renderAdmin(){
   if(adminTab!==tab)return;
   videos.forEach(v=>{adminVideos[v.id]=v;});
   if(tab==="reports"){
-    videos.sort((a,b)=>groups.get(b.id).n-groups.get(a.id).n);
-    body.innerHTML=videos.map(v=>{
-      const g=groups.get(v.id);v._reports=g.n;
-      return adminVideoRow(v,`<small>Posted by <button class="c-user" data-user="${escapeHTML(v.user_id)}">${escapeHTML(nameOf(v.user_id))}</button>. Reported ${g.n} time${g.n===1?"":"s"}, latest ${timeAgo(g.last)}.</small>
-        <div class="adm-reasons">${Object.entries(g.reasons).map(([r,n])=>`<span>${escapeHTML(r)}${n>1?` ×${n}`:""}</span>`).join("")}</div>`);
-    }).join("")||emptyNote("flag","No open reports","Videos people report show up here.");
+    const reasons=g=>`<div class="adm-reasons">${Object.entries(g.reasons).map(([r,n])=>`<span>${escapeHTML(r)}${n>1?` ×${n}`:""}</span>`).join("")}</div>`;
+    const rows=[
+      ...videos.map(v=>{const g=groups.get(v.id);v._reports=g.n;return {n:g.n,html:adminVideoRow(v,`<small>Posted by <button class="c-user" data-user="${escapeHTML(v.user_id)}">${escapeHTML(nameOf(v.user_id))}</button>. Reported ${g.n} time${g.n===1?"":"s"}, latest ${timeAgo(g.last)}.</small>${reasons(g)}`)};}),
+      ...others.map(g=>({n:g.n,html:adminReportRow(g,reasons(g))})),
+    ].sort((a,b)=>b.n-a.n);
+    body.innerHTML=rows.map(r=>r.html).join("")||emptyNote("flag","No open reports","Reported videos, comments, messages and accounts show up here.");
   }else{
     body.innerHTML=videos.map(v=>adminVideoRow(v,`<small>Posted by <button class="c-user" data-user="${escapeHTML(v.user_id)}">${escapeHTML(nameOf(v.user_id))}</button>. Hidden ${timeAgo(v.hidden_at)}.</small>`)).join("")
       ||emptyNote("film","No hidden videos","Videos you hide from reports show up here, so you can restore them.");
   }
+}
+// A reported comment, message or account: the copied text, who it's about, and what you can do.
+function adminReportRow(g,reasonsHTML){
+  const r=g.r,uid=r.reported_user_id,u=escapeHTML(uid||""),mine=uid===currentUser.id;
+  const what={comment:"Comment",message:"Direct message",profile:"Account"}[g.kind]||g.kind;
+  const gone=(g.kind==="comment"&&!r.comment_id)||(g.kind==="message"&&!r.message_id);
+  return `<div class="adm-row" data-uid="${u}" data-rids="${g.ids.join(",")}"${r.comment_id?` data-cid="${escapeHTML(r.comment_id)}"`:""}>
+    <div class="adm-main">
+      <span class="adm-kind">${what}${gone?" (deleted)":""}</span>
+      <p class="adm-excerpt">${escapeHTML(r.excerpt||"")}</p>
+      <small>By <button class="c-user" data-user="${u}">${escapeHTML(nameOf(uid))}</button>. Reported ${g.n} time${g.n===1?"":"s"}, latest ${timeAgo(g.last)}.${g.kind==="message"?" Only the person who received it reported it.":""}</small>
+      ${reasonsHTML}
+      <div class="adm-actions">
+        ${r.comment_id?`<button class="btn btn-danger" data-adm="delcomment">Delete comment</button>`:""}
+        <button class="btn btn-ghost" data-adm="dismiss">Dismiss</button>
+        ${mine||!uid?"":`<button class="btn btn-ghost" data-adm="${isBanned(uid)?"unban":"ban"}">${isBanned(uid)?"Unban":"Ban"} ${escapeHTML(nameOf(uid))}</button>`}
+      </div>
+    </div></div>`;
 }
 async function renderAdminUsers(q){
   const box=$("admUsers");if(!box)return;
@@ -4043,16 +4142,18 @@ $("adminBody").addEventListener("click",async e=>{
   if(w){const v=adminVideos[w.dataset.watch];if(v)window.open(videoURL(v),"_blank","noopener");return;}
   const b=e.target.closest("[data-adm]");
   if(!b)return;
-  const row=b.closest(".adm-row"),vid=row.dataset.vid,uid=row.dataset.uid,act=b.dataset.adm;
+  const row=b.closest(".adm-row"),vid=row.dataset.vid,uid=row.dataset.uid,act=b.dataset.adm,rids=row.dataset.rids?.split(",");
+  if(act==="delcomment"&&!confirm("Delete this comment for everyone?"))return;
   if(act==="ban"&&!confirm(`Ban ${nameOf(uid)}? They're signed out, can't sign back in, and their videos disappear for everyone.`))return;
   b.disabled=true;
   let error;
   if(act==="hide"||act==="restore")({error}=await db.rpc("admin_set_hidden",{vid,hide:act==="hide"}));
-  else if(act==="dismiss")({error}=await db.from("reports").delete().eq("video_id",vid));
+  else if(act==="dismiss")({error}=await(rids?db.from("reports").delete().in("id",rids):db.from("reports").delete().eq("video_id",vid)));
+  else if(act==="delcomment"){({error}=await db.rpc("admin_delete_comment",{cid:row.dataset.cid}));if(!error)await db.from("reports").delete().in("id",rids);}
   else ({error}=await db.rpc("admin_set_banned",{uid,ban:act==="ban"}));
   if(error){b.disabled=false;toast(/admins cannot/i.test(error.message)?"Admins can't be banned":"Couldn't do that: "+error.message);return;}
   if(act==="ban"||act==="unban"){if(profiles[uid])profiles[uid].banned_at=act==="ban"?new Date().toISOString():null;}
-  toast({hide:"Video hidden",restore:"Video restored",dismiss:"Reports dismissed",ban:`${nameOf(uid)} banned`,unban:`${nameOf(uid)} unbanned`}[act]);
+  toast({hide:"Video hidden",restore:"Video restored",dismiss:"Reports dismissed",delcomment:"Comment deleted",ban:`${nameOf(uid)} banned`,unban:`${nameOf(uid)} unbanned`}[act]);
   if(adminTab==="users")renderAdminUsers(document.querySelector("#admUserQ input")?.value||"");else renderAdmin();
 });
 
@@ -5064,6 +5165,7 @@ $("obNext").addEventListener("click",async()=>{
     setBusy(btn,false);
     if(error){const h=$("obNameHint");h.className="ob-hint bad";h.textContent=error.code==="23505"?`@${username} was just taken. Try another.`:"Couldn't save: "+error.message;return;}
     profiles[currentUser.id]=data;renderAvatarBtn();
+    applyInvite();
   }
   if(ob.step===2){setBusy(btn,true);await obFinish();setBusy(btn,false);}
   if(ob.step===3){closeOnboarding();if(feedMode==="foryou")loadVideos();return;}
@@ -5326,7 +5428,7 @@ setAuthMode(false);
 watchVideos();
 // Fetch the first page of For You (and its counts) while the signed-in user's data loads; loadVideos picks it up.
 firstPage=db&&feedMode==="foryou"?fetchVideosPage(0,PAGE_SIZE).then(async r=>{if(!r.error)await loadExtrasFor(r.data||[]).catch(()=>{});return r;}):null;
-updateAccount().then(()=>{route();return loadVideos();}).then(openSharedShort);
+updateAccount().then(()=>{route();return loadVideos();}).then(()=>{openSharedShort();handleInviteLink();});
 </script>
 </body>
 </html>
