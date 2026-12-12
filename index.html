@@ -1045,6 +1045,10 @@ a.set-row:hover,button.set-row:hover,summary.set-row:hover{background:var(--rais
   .set-more{display:none} /* Moderation, privacy and sign out are in the menu */
   [data-page="settings"] [id]{scroll-margin-top:24px}
 }
+
+.share-search{margin:2px 0 6px}
+.share-person[hidden]{display:none}
+.share-msg{width:100%;margin:0 0 14px}
 </style>
 </head>
 
@@ -1484,7 +1488,9 @@ a.set-row:hover,button.set-row:hover,summary.set-row:hover{background:var(--rais
   <div class="dialog" role="dialog" aria-labelledby="shareTitle">
     <button class="icon-btn dialog-close" onclick="closeModal('shareModal')" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button>
     <h2 id="shareTitle">Send to</h2>
+    <label class="searchbar share-search" id="shareSearchBox" hidden><svg class="i"><use href="#i-search"/></svg><input type="search" id="shareSearch" placeholder="Search people" aria-label="Search people" autocomplete="off"></label>
     <div id="sharePeople"></div>
+    <input class="input share-msg" id="shareMsg" maxlength="1000" placeholder="Add a message (optional)" autocomplete="off" hidden>
     <div class="share-actions">
       <button class="btn btn-ghost" id="shareCopy" type="button"><svg class="i"><use href="#i-link"/></svg>Copy link</button>
       <button class="btn btn-ghost" id="shareMore" type="button"><svg class="i"><use href="#i-share"/></svg>More</button>
@@ -1730,6 +1736,7 @@ async function liveVideos(build,finish=q=>q){
 
 // ---------- Pages ----------
 // Hash routes: #/ feed, #/search, #/upload, #/saved, #/inbox, #/me, #/u/<user id>, #/settings
+let afterSignIn=null;
 const AUTH_PAGES=new Set(["upload","saved","me","settings","inbox","dms","dm","admin"]);
 let routeReady=false;
 function go(hash){if(location.hash===hash)route();else location.hash=hash;}
@@ -1746,6 +1753,7 @@ function route(){
   if((name==="u"||name==="dm"||name==="sound")&&m[2]&&!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(decodeURIComponent(m[2])))name="feed";
   if(name==="u"&&currentUser&&m[2]===currentUser.id)name="me";
   if(AUTH_PAGES.has(name)&&!currentUser){
+    afterSignIn=location.hash; // come back here once signed in
     history.replaceState(null,"",location.pathname+location.search);
     name="feed";
     openAuth();
@@ -1789,15 +1797,18 @@ function showPage(name){
 window.addEventListener("hashchange",route);
 
 // ---------- Account ----------
+// The same poster wall as the welcome screens, behind the sign-in form (filled as soon as videos are loaded).
+function fillAuthWall(){
+  if(!$("authWall").childElementCount&&allVideos.length)
+    $("authWall").innerHTML=allVideos.slice(0,24).map(v=>`<img src="${escapeHTML(posterURL(v))}" alt="" loading="lazy">`).join("");
+}
 function openAuth(signUp=false){
   if(currentUser)return;
   setAuthMode(signUp);
   const inv=pendingInvite();
   $("authInvite").hidden=!(inv&&profiles[inv]);
   if(inv&&profiles[inv])$("authInvite").innerHTML=`${avatarHTML(profiles[inv],"md")}<span><b>${escapeHTML(shownName(inv))}</b> invited you to 4leaf</span>`;
-  // The same poster wall as the welcome screens, behind the form.
-  if(!$("authWall").childElementCount&&allVideos.length)
-    $("authWall").innerHTML=allVideos.slice(0,24).map(v=>`<img src="${escapeHTML(posterURL(v))}" alt="" loading="lazy">`).join("");
+  fillAuthWall();
   openModal("authModal");
 }
 async function signOut(){
@@ -1893,6 +1904,8 @@ async function updateAccount(){
       maybeOnboard();
       applyInvite(); // signed in after opening someone's invite link
       syncPush();
+      // Signed in after asking for a page that needs an account (or the session arrived late): go there now.
+      if(currentUser&&afterSignIn){const h=afterSignIn;afterSignIn=null;closeModal("authModal");go(h);}
       watchInbox();
       if(routeReady)route();
     }
@@ -2415,7 +2428,7 @@ async function loadVideos(){
   pendingLiveVideos.clear();
   pageOffset=PAGE_SIZE;
   hasMore=(data||[]).length===PAGE_SIZE;
-  allVideos=videos;obFillWall();
+  allVideos=videos;obFillWall();fillAuthWall();
   await loadExtras();
   if(feedMode==="foryou")rankFeed();
   renderFeed();
@@ -4027,11 +4040,19 @@ $("chatForm").addEventListener("submit",async e=>{
 // ---------- Share sheet ----------
 let shareId=null;
 function shareURL(id){return location.origin+location.pathname+"?short="+encodeURIComponent(id);}
+// People you can DM (you follow each other), people you've messaged most recently first.
 async function loadMutuals(){
   if(!currentUser||!db)return [];
-  const {data}=await db.from("follows").select("follower_id").eq("following_id",currentUser.id);
+  const me=currentUser.id;
+  const [{data},{data:recent}]=await Promise.all([
+    db.from("follows").select("follower_id").eq("following_id",me),
+    db.from("messages").select("sender_id,recipient_id").or(`sender_id.eq.${me},recipient_id.eq.${me}`).order("created_at",{ascending:false}).limit(200),
+  ]);
   const followsMe=new Set((data||[]).map(r=>r.follower_id));
-  return [...following].filter(u=>followsMe.has(u)&&!blocked.has(u));
+  const rank=new Map();
+  (recent||[]).forEach(m=>{const o=m.sender_id===me?m.recipient_id:m.sender_id;if(!rank.has(o))rank.set(o,rank.size);});
+  return [...following].filter(u=>followsMe.has(u)&&!blocked.has(u))
+    .sort((a,b)=>(rank.get(a)??1e9)-(rank.get(b)??1e9)||nameOf(a).localeCompare(nameOf(b)));
 }
 async function openShare(id){
   shareId=id;
@@ -4040,13 +4061,21 @@ async function openShare(id){
   box.innerHTML=currentUser?`<p class="share-note">Loading…</p>`:`<p class="share-note">Sign in to send videos to friends in your DMs.</p>`;
   openModal("shareModal");
   if(!currentUser)return;
+  $("shareSearch").value="";$("shareMsg").value="";
+  $("shareSearchBox").hidden=$("shareMsg").hidden=true;
   const people=await loadMutuals();
   await needProfiles(people);
   if(shareId!==id)return;
   box.innerHTML=people.length
-    ?`<div class="share-people">${people.map(u=>`<button class="share-person" data-send="${escapeHTML(u)}" type="button">${avatarHTML(profiles[u],"lg")}<span>${escapeHTML(nameOf(u))}</span></button>`).join("")}</div>`
+    ?`<div class="share-people">${people.map(u=>`<button class="share-person" data-send="${escapeHTML(u)}" data-name="${escapeHTML((nameOf(u)+" "+(profiles[u]?.display_name||"")).toLowerCase())}" type="button">${avatarHTML(profiles[u],"lg")}<span>${escapeHTML(shownName(u))}</span></button>`).join("")}</div>`
     :`<p class="share-note">Once you and someone follow each other, you can send them videos here.</p>`;
+  $("shareSearchBox").hidden=people.length<7;
+  $("shareMsg").hidden=!people.length;
 }
+$("shareSearch").addEventListener("input",e=>{
+  const q=e.target.value.trim().toLowerCase().replace(/^@/,"");
+  $("sharePeople").querySelectorAll(".share-person").forEach(b=>{b.hidden=!!q&&!b.dataset.name.includes(q);});
+});
 $("sharePeople").addEventListener("click",async e=>{
   const b=e.target.closest("[data-send]");
   if(!b||b.disabled||!shareId||!currentUser)return;
@@ -4054,6 +4083,9 @@ $("sharePeople").addEventListener("click",async e=>{
   const to=b.dataset.send;
   const {error}=await db.from("messages").insert({sender_id:currentUser.id,recipient_id:to,body:"Shared a video",video_id:shareId});
   if(error){b.disabled=false;toast(/slow down/i.test(error.message||"")?"Slow down a little":"Couldn't send");return;}
+  // The optional message goes right after the video, as its own message.
+  const note=$("shareMsg").value.trim();
+  if(note)await db.from("messages").insert({sender_id:currentUser.id,recipient_id:to,body:note.slice(0,1000)});
   b.classList.add("sent");
   b.insertAdjacentHTML("beforeend",`<i class="sent-mark">${icon("check")}</i>`);
   toast(`Sent to ${nameOf(to)}`);
