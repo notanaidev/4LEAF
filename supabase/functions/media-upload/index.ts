@@ -90,5 +90,22 @@ Deno.serve(async (req) => {
     return json({ ok: r.ok }, r.ok ? 200 : 502);
   }
 
+  if (body.action === "usage") {
+    // Cloudinary plan usage (credits, storage, bandwidth), for admins only.
+    const authed = createClient(env.SUPABASE_URL, env.SUPABASE_ANON_KEY, { global: { headers: { Authorization: `Bearer ${token}` } } });
+    const { data: admin } = await authed.rpc("is_admin");
+    if (!admin) return json({ error: "Admins only." }, 403);
+    const r = await fetch("https://api.cloudinary.com/v1_1/vfengiep/usage", {
+      headers: { Authorization: "Basic " + btoa(`${KEY}:${SECRET}`) },
+    });
+    const u = await r.json().catch(() => ({}));
+    if (!r.ok) return json({ error: "Couldn't read usage." }, 502);
+    return json({
+      plan: u.plan, last_updated: u.last_updated,
+      credits: u.credits, storage: u.storage, bandwidth: u.bandwidth, transformations: u.transformations,
+      resources: u.resources, derived_resources: u.derived_resources,
+    });
+  }
+
   return json({ error: "Unknown action." }, 400);
 });
