@@ -985,46 +985,41 @@ a.link{color:inherit;text-decoration:underline;text-decoration-thickness:1px;tex
 .auth-invite[hidden]{display:none}
 .settings-p{margin:0 0 12px;color:var(--muted);font-size:14px}
 
-/* Settings: grouped cards */
-.set .doc-title{margin-bottom:20px}
-.set-me{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:18px;background:var(--raise);color:inherit;text-decoration:none;transition:background .15s}
-.set-me:hover{background:var(--raise-2)}
-.set-me .av.lg{width:60px;height:60px;flex-shrink:0}
-.set-me .set-txt b{font:800 19px/1.2 var(--display);letter-spacing:-.01em}
-.set-invite{display:flex;align-items:center;gap:14px;margin-top:12px;padding:16px 16px 16px 18px;border-radius:18px;background:var(--sun);color:var(--on-sun)}
-.set-invite div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.set-invite b{font-size:16px}
-.set-invite small{font-size:13px;opacity:.8;line-height:1.35}
-.set-invite .btn{flex-shrink:0;height:40px;padding:0 16px;background:var(--on-sun);color:var(--sun);border-radius:999px}
-.set-label{margin:28px 0 8px 4px;font-size:13px;font-weight:700;color:var(--muted)}
-.set-card{border-radius:18px;background:var(--raise);overflow:hidden}
-.set-row{display:flex;align-items:center;gap:14px;width:100%;min-height:60px;padding:12px 16px;color:inherit;text-decoration:none;text-align:left;cursor:pointer;list-style:none}
+/* Settings: flat rows, same as Discover's trending list and Activity's filter chips */
+.set .doc-title{margin-bottom:16px}
+.set-me{display:flex;align-items:center;gap:12px;padding:10px 8px;margin:0 -8px;border-radius:12px;color:inherit;text-decoration:none;transition:background .15s}
+.set-me:hover{background:var(--raise)}
+.set-me .av.lg{width:52px;height:52px;font-size:20px;flex-shrink:0}
+.set-me .set-txt b{font-size:16px}
+.set-label{padding-top:20px}
+.set-card{display:flex;flex-direction:column}
+.set-row{display:flex;align-items:center;gap:12px;width:100%;padding:10px 8px;margin:0 -8px;width:calc(100% + 16px);border-radius:12px;color:inherit;text-decoration:none;text-align:left;cursor:pointer;list-style:none;transition:background .15s}
 .set-row::-webkit-details-marker{display:none}
-.set-card>*+*{border-top:1px solid var(--line)}
-a.set-row:hover,button.set-row:hover,summary.set-row:hover{background:var(--raise-2)}
-.set-ic{display:grid;place-items:center;width:34px;height:34px;flex-shrink:0;border-radius:10px;background:var(--c);color:#fff}
-.set-ic .i{width:19px;height:19px}
+a.set-row:hover,button.set-row:hover,summary.set-row:hover{background:var(--raise)}
+.set-ic{display:grid;place-items:center;width:40px;height:40px;flex-shrink:0;border-radius:10px;background:var(--raise);color:var(--paper)}
+.set-ic.accent{color:var(--accent)}
+.set-ic .i{width:18px;height:18px}
 .set-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.set-txt b{font-size:15px;font-weight:650}
-.set-txt small{font-size:13px;color:var(--muted);line-height:1.4}
+.set-txt b{font-size:14px}
+.set-txt small{font-size:12px;color:var(--muted);line-height:1.4}
 .set-txt small:empty{display:none}
 .set-chev{width:18px;height:18px;flex-shrink:0;color:var(--muted);transition:transform .2s var(--ease)}
 .set-fold[open]>summary .set-chev{transform:rotate(90deg)}
-.set-panel{padding:4px 16px 20px 64px;animation:ob-in .25s var(--ease)}
-.set-help{margin:0 0 6px;font-size:13px;color:var(--muted)}
+.set-panel{padding:6px 0 18px 52px;animation:ob-in .25s var(--ease)}
+.set-help{margin:0 0 4px;font-size:12px;color:var(--muted)}
 .set-panel .profile-row{margin:12px 0 18px}
-.set-panel .field .input{background:var(--ink)}
-.set-panel .link-input .input{background:var(--ink)}
 .set-stack{flex-wrap:wrap;cursor:default}
-.set-ctl{flex-basis:100%;padding-left:48px}
+.set-ctl{flex-basis:100%;padding-left:52px}
 .set-ctl:has(.set-btn[hidden]){display:none}
-.set-btn{height:38px;padding:0 14px;font-size:14px}
-.set-segs{display:inline-flex;gap:4px;padding:4px;border-radius:12px;background:var(--ink)}
-.set-segs button{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:9px;font-size:14px;font-weight:600;color:var(--muted);transition:background .15s,color .15s}
-.set-segs button .i{width:16px;height:16px}
-.set-segs [aria-checked=true]{background:var(--raise-2);color:var(--paper)}
+.set-btn{height:34px;padding:0 16px;font-size:13px;flex-shrink:0}
+.set-segs{display:flex;gap:8px;flex-wrap:wrap}
+.set-segs button{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 15px;border-radius:999px;background:var(--raise);color:var(--muted);font-size:13px;font-weight:600;transition:background .15s,color .15s}
+.set-segs button .i{width:15px;height:15px}
+.set-segs button:hover{color:var(--paper)}
+.set-segs [aria-checked=true]{background:var(--paper);color:var(--ink)}
 .set-danger .set-txt b{color:var(--danger)}
-@media (max-width:520px){.set-panel{padding-left:16px}.set-ctl{padding-left:0}}
+.set-danger .set-ic{color:var(--danger)}
+@media (max-width:520px){.set-panel{padding-left:0}.set-ctl{padding-left:52px}}
 </style>
 </head>
 
@@ -1291,15 +1286,14 @@ a.set-row:hover,button.set-row:hover,summary.set-row:hover{background:var(--rais
     <h1 class="doc-title" id="settingsTitle">Settings</h1>
     <a class="set-me" id="setMe" href="#/me"></a>
 
-    <div class="set-invite">
-      <div><b>Invite friends</b><small>When they join with your link, they follow you automatically.</small></div>
-      <button class="btn" type="button" onclick="inviteFriends()"><svg class="i"><use href="#i-users"/></svg>Share link</button>
+    <div class="set-card">
+      <div class="set-row"><span class="set-ic accent"><svg class="i"><use href="#i-users"/></svg></span><span class="set-txt"><b>Invite friends</b><small>They follow you automatically when they join with your link</small></span><button class="btn btn-sun set-btn" type="button" onclick="inviteFriends()">Share</button></div>
     </div>
 
-    <h2 class="set-label">Account</h2>
+    <div class="section-label set-label"><span>Account</span></div>
     <div class="set-card">
       <details class="set-fold" id="foldProfile">
-        <summary class="set-row"><span class="set-ic" style="--c:#3ccf6e"><svg class="i"><use href="#i-user"/></svg></span><span class="set-txt"><b>Edit profile</b><small>Photo, name, username, bio and links</small></span><svg class="i set-chev"><use href="#i-chev-right"/></svg></summary>
+        <summary class="set-row"><span class="set-ic"><svg class="i"><use href="#i-user"/></svg></span><span class="set-txt"><b>Edit profile</b><small>Photo, name, username, bio and links</small></span><svg class="i set-chev"><use href="#i-chev-right"/></svg></summary>
         <div class="set-panel">
           <p class="set-help">You can change your display name anytime and your username once a week.</p>
           <form id="profileForm">
@@ -1320,7 +1314,7 @@ a.set-row:hover,button.set-row:hover,summary.set-row:hover{background:var(--rais
         </div>
       </details>
       <details class="set-fold">
-        <summary class="set-row"><span class="set-ic" style="--c:#f2a93b"><svg class="i" viewBox="0 0 256 256"><path d="M208 84h-28V56a52 52 0 0 0-104 0v28H48a20 20 0 0 0-20 20v104a20 20 0 0 0 20 20h160a20 20 0 0 0 20-20V104a20 20 0 0 0-20-20ZM100 56a28 28 0 0 1 56 0v28h-56Zm104 148H52v-96h152Z"/></svg></span><span class="set-txt"><b>Password</b><small>Change your password</small></span><svg class="i set-chev"><use href="#i-chev-right"/></svg></summary>
+        <summary class="set-row"><span class="set-ic"><svg class="i" viewBox="0 0 256 256"><path d="M208 84h-28V56a52 52 0 0 0-104 0v28H48a20 20 0 0 0-20 20v104a20 20 0 0 0 20 20h160a20 20 0 0 0 20-20V104a20 20 0 0 0-20-20ZM100 56a28 28 0 0 1 56 0v28h-56Zm104 148H52v-96h152Z"/></svg></span><span class="set-txt"><b>Password</b><small>Change your password</small></span><svg class="i set-chev"><use href="#i-chev-right"/></svg></summary>
         <div class="set-panel">
           <form id="passwordForm">
       <label class="field"><span class="field-label">New password <small>At least 6 characters</small></span><input class="input" id="pwNew" type="password" autocomplete="new-password" required minlength="6"></label>
@@ -1332,10 +1326,10 @@ a.set-row:hover,button.set-row:hover,summary.set-row:hover{background:var(--rais
       </details>
     </div>
 
-    <h2 class="set-label">Preferences</h2>
+    <div class="section-label set-label"><span>Preferences</span></div>
     <div class="set-card">
       <div class="set-row set-stack">
-        <span class="set-ic" style="--c:#7b6cf6"><svg class="i"><use href="#i-moon"/></svg></span>
+        <span class="set-ic"><svg class="i"><use href="#i-moon"/></svg></span>
         <span class="set-txt"><b>Appearance</b></span>
         <div class="set-ctl"><div class="set-segs theme-segs" role="radiogroup" aria-label="Theme">
           <button type="button" role="radio" data-theme-opt="dark" onclick="setTheme('dark')"><svg class="i"><use href="#i-moon"/></svg>Dark</button>
@@ -1344,22 +1338,22 @@ a.set-row:hover,button.set-row:hover,summary.set-row:hover{background:var(--rais
         </div></div>
       </div>
       <div class="set-row set-stack" id="pushSection">
-        <span class="set-ic" style="--c:#e8534a"><svg class="i"><use href="#i-bell"/></svg></span>
+        <span class="set-ic"><svg class="i"><use href="#i-bell"/></svg></span>
         <span class="set-txt"><b>Notifications</b><small id="pushNote"></small></span>
         <div class="set-ctl"><button class="btn btn-ghost set-btn" type="button" id="pushBtn" hidden></button></div>
       </div>
       <div class="set-row set-stack" id="installSection" hidden>
-        <span class="set-ic" style="--c:#3a8ef0"><svg class="i"><use href="#i-download"/></svg></span>
+        <span class="set-ic"><svg class="i"><use href="#i-download"/></svg></span>
         <span class="set-txt"><b>Install 4leaf</b><small>Add it to your home screen so it opens full screen like an app.</small></span>
         <div class="set-ctl"><button class="btn btn-ghost set-btn" type="button" onclick="showInstall(true)">Install</button></div>
       </div>
     </div>
 
-    <h2 class="set-label">More</h2>
+    <div class="section-label set-label"><span>More</span></div>
     <div class="set-card">
-      <a class="set-row" id="adminLink" href="#/admin" hidden><span class="set-ic" style="--c:#8a8f98"><svg class="i"><use href="#i-shield"/></svg></span><span class="set-txt"><b>Moderation</b><small>Reports, hidden videos and bans</small></span><svg class="i set-chev"><use href="#i-chev-right"/></svg></a>
-      <a class="set-row" href="privacy.html" target="_blank" rel="noopener"><span class="set-ic" style="--c:#8a8f98"><svg class="i"><use href="#i-file"/></svg></span><span class="set-txt"><b>Privacy policy</b></span><svg class="i set-chev"><use href="#i-chev-right"/></svg></a>
-      <button class="set-row set-danger" type="button" onclick="signOut()"><span class="set-ic" style="--c:#e8534a"><svg class="i"><use href="#i-logout"/></svg></span><span class="set-txt"><b>Sign out</b></span></button>
+      <a class="set-row" id="adminLink" href="#/admin" hidden><span class="set-ic"><svg class="i"><use href="#i-shield"/></svg></span><span class="set-txt"><b>Moderation</b><small>Reports, hidden videos and bans</small></span><svg class="i set-chev"><use href="#i-chev-right"/></svg></a>
+      <a class="set-row" href="privacy.html" target="_blank" rel="noopener"><span class="set-ic"><svg class="i"><use href="#i-file"/></svg></span><span class="set-txt"><b>Privacy policy</b></span><svg class="i set-chev"><use href="#i-chev-right"/></svg></a>
+      <button class="set-row set-danger" type="button" onclick="signOut()"><span class="set-ic"><svg class="i"><use href="#i-logout"/></svg></span><span class="set-txt"><b>Sign out</b></span></button>
     </div>
   </div>
 </section>
