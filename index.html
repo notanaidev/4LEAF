@@ -1033,7 +1033,8 @@ a.set-row:hover,button.set-row:hover,summary.set-row:hover{background:var(--rais
   .set-nav>.on{background:var(--raise);color:var(--paper)}
   .set-nav .i{width:18px;height:18px}
   .set-nav .set-nav-out{margin-top:12px;color:var(--danger)}
-  .set-main{max-width:680px;min-width:0}
+  .set-main{max-width:680px;min-width:0;display:flex;flex-direction:column}
+  #setInvite{order:1;margin-top:28px} /* same order as the menu */
   /* sections are always open here, so their headers aren't buttons */
   .set-fold>summary{cursor:default}
   .set-fold>summary:hover{background:none}
