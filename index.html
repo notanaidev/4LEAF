@@ -984,6 +984,47 @@ a.link{color:inherit;text-decoration:underline;text-decoration-thickness:1px;tex
 .auth-invite{display:flex;align-items:center;gap:10px;align-self:flex-start;margin-bottom:20px;padding:8px 16px 8px 8px;border-radius:999px;background:var(--raise);border:1px solid var(--line-2);font-size:14.5px}
 .auth-invite[hidden]{display:none}
 .settings-p{margin:0 0 12px;color:var(--muted);font-size:14px}
+
+/* Settings: grouped cards */
+.set .doc-title{margin-bottom:20px}
+.set-me{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:18px;background:var(--raise);color:inherit;text-decoration:none;transition:background .15s}
+.set-me:hover{background:var(--raise-2)}
+.set-me .av.lg{width:60px;height:60px;flex-shrink:0}
+.set-me .set-txt b{font:800 19px/1.2 var(--display);letter-spacing:-.01em}
+.set-invite{display:flex;align-items:center;gap:14px;margin-top:12px;padding:16px 16px 16px 18px;border-radius:18px;background:var(--sun);color:var(--on-sun)}
+.set-invite div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.set-invite b{font-size:16px}
+.set-invite small{font-size:13px;opacity:.8;line-height:1.35}
+.set-invite .btn{flex-shrink:0;height:40px;padding:0 16px;background:var(--on-sun);color:var(--sun);border-radius:999px}
+.set-label{margin:28px 0 8px 4px;font-size:13px;font-weight:700;color:var(--muted)}
+.set-card{border-radius:18px;background:var(--raise);overflow:hidden}
+.set-row{display:flex;align-items:center;gap:14px;width:100%;min-height:60px;padding:12px 16px;color:inherit;text-decoration:none;text-align:left;cursor:pointer;list-style:none}
+.set-row::-webkit-details-marker{display:none}
+.set-card>*+*{border-top:1px solid var(--line)}
+a.set-row:hover,button.set-row:hover,summary.set-row:hover{background:var(--raise-2)}
+.set-ic{display:grid;place-items:center;width:34px;height:34px;flex-shrink:0;border-radius:10px;background:var(--c);color:#fff}
+.set-ic .i{width:19px;height:19px}
+.set-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.set-txt b{font-size:15px;font-weight:650}
+.set-txt small{font-size:13px;color:var(--muted);line-height:1.4}
+.set-txt small:empty{display:none}
+.set-chev{width:18px;height:18px;flex-shrink:0;color:var(--muted);transition:transform .2s var(--ease)}
+.set-fold[open]>summary .set-chev{transform:rotate(90deg)}
+.set-panel{padding:4px 16px 20px 64px;animation:ob-in .25s var(--ease)}
+.set-help{margin:0 0 6px;font-size:13px;color:var(--muted)}
+.set-panel .profile-row{margin:12px 0 18px}
+.set-panel .field .input{background:var(--ink)}
+.set-panel .link-input .input{background:var(--ink)}
+.set-stack{flex-wrap:wrap;cursor:default}
+.set-ctl{flex-basis:100%;padding-left:48px}
+.set-ctl:has(.set-btn[hidden]){display:none}
+.set-btn{height:38px;padding:0 14px;font-size:14px}
+.set-segs{display:inline-flex;gap:4px;padding:4px;border-radius:12px;background:var(--ink)}
+.set-segs button{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:9px;font-size:14px;font-weight:600;color:var(--muted);transition:background .15s,color .15s}
+.set-segs button .i{width:16px;height:16px}
+.set-segs [aria-checked=true]{background:var(--raise-2);color:var(--paper)}
+.set-danger .set-txt b{color:var(--danger)}
+@media (max-width:520px){.set-panel{padding-left:16px}.set-ctl{padding-left:0}}
 </style>
 </head>
 
@@ -1029,6 +1070,7 @@ a.link{color:inherit;text-decoration:underline;text-decoration-thickness:1px;tex
   <symbol id="i-shield" viewBox="0 0 256 256"><path d="M208,36H48A20,20,0,0,0,28,56v56c0,54.29,26.32,87.22,48.4,105.29,23.71,19.39,47.44,26,48.44,26.29a12.1,12.1,0,0,0,6.32,0c1-.28,24.73-6.9,48.44-26.29,22.08-18.07,48.4-51,48.4-105.29V56A20,20,0,0,0,208,36Zm-4,76c0,35.71-13.09,64.69-38.91,86.15A126.28,126.28,0,0,1,128,219.38a126.14,126.14,0,0,1-37.09-21.23C65.09,176.69,52,147.71,52,112V60H204Z"/></symbol>
   <symbol id="i-check" viewBox="0 0 256 256"><path d="M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z"/></symbol>
   <symbol id="i-pause" viewBox="0 0 256 256"><path d="M216,48V208a16,16,0,0,1-16,16H160a16,16,0,0,1-16-16V48a16,16,0,0,1,16-16h40A16,16,0,0,1,216,48ZM96,32H56A16,16,0,0,0,40,48V208a16,16,0,0,0,16,16H96a16,16,0,0,0,16-16V48A16,16,0,0,0,96,32Z"/></symbol>
+  <symbol id="i-file" viewBox="0 0 256 256"><path d="M216.49 79.52l-56-56A12 12 0 0 0 152 20H56a20 20 0 0 0-20 20v176a20 20 0 0 0 20 20h144a20 20 0 0 0 20-20V88a12 12 0 0 0-3.51-8.48ZM160 57l23 23h-23ZM60 212V44h76v48a12 12 0 0 0 12 12h48v108Zm112-80a12 12 0 0 1-12 12H96a12 12 0 0 1 0-24h64a12 12 0 0 1 12 12Zm0 40a12 12 0 0 1-12 12H96a12 12 0 0 1 0-24h64a12 12 0 0 1 12 12Z"/></symbol>
   <symbol id="i-sun" viewBox="0 0 256 256"><path d="M116,36V20a12,12,0,0,1,24,0V36a12,12,0,0,1-24,0Zm80,92a68,68,0,1,1-68-68A68.07,68.07,0,0,1,196,128Zm-24,0a44,44,0,1,0-44,44A44.05,44.05,0,0,0,172,128ZM51.51,68.49a12,12,0,1,0,17-17l-12-12a12,12,0,0,0-17,17Zm0,119-12,12a12,12,0,0,0,17,17l12-12a12,12,0,1,0-17-17ZM196,72a12,12,0,0,0,8.49-3.51l12-12a12,12,0,0,0-17-17l-12,12A12,12,0,0,0,196,72Zm8.49,115.51a12,12,0,0,0-17,17l12,12a12,12,0,0,0,17-17ZM48,128a12,12,0,0,0-12-12H20a12,12,0,0,0,0,24H36A12,12,0,0,0,48,128Zm80,80a12,12,0,0,0-12,12v16a12,12,0,0,0,24,0V220A12,12,0,0,0,128,208Zm108-92H220a12,12,0,0,0,0,24h16a12,12,0,0,0,0-24Z"/></symbol>
   <symbol id="i-moon" viewBox="0 0 256 256"><path d="M236.37,139.4a12,12,0,0,0-12-3A84.07,84.07,0,0,1,119.6,31.59a12,12,0,0,0-15-15A108.86,108.86,0,0,0,49.69,55.07,108,108,0,0,0,136,228a107.09,107.09,0,0,0,64.93-21.69,108.86,108.86,0,0,0,38.44-54.94A12,12,0,0,0,236.37,139.4Zm-49.88,47.74A84,84,0,0,1,68.86,69.51,84.93,84.93,0,0,1,92.27,48.29Q92,52.13,92,56A108.12,108.12,0,0,0,200,164q3.87,0,7.71-.27A84.79,84.79,0,0,1,186.49,187.14Z"/></symbol>
   <symbol id="i-monitor" viewBox="0 0 256 256"><path d="M208,36H48A28,28,0,0,0,20,64V176a28,28,0,0,0,28,28H208a28,28,0,0,0,28-28V64A28,28,0,0,0,208,36Zm4,140a4,4,0,0,1-4,4H48a4,4,0,0,1-4-4V64a4,4,0,0,1,4-4H208a4,4,0,0,1,4,4Zm-40,52a12,12,0,0,1-12,12H96a12,12,0,0,1,0-24h64A12,12,0,0,1,172,228Z"/></symbol>
@@ -1244,11 +1286,23 @@ a.link{color:inherit;text-decoration:underline;text-decoration-thickness:1px;tex
   </div>
 </section>
 
-<section class="page page-doc" data-page="settings" aria-labelledby="profileTitle" hidden>
-  <div class="doc doc-narrow">
-    <h1 class="doc-title" id="profileTitle">Edit profile</h1>
-    <p class="doc-lede">Your photo and name show on your videos and comments. You can change your display name anytime and your username once a week.</p>
-    <form id="profileForm">
+<section class="page page-doc" data-page="settings" aria-labelledby="settingsTitle" hidden>
+  <div class="doc doc-narrow set">
+    <h1 class="doc-title" id="settingsTitle">Settings</h1>
+    <a class="set-me" id="setMe" href="#/me"></a>
+
+    <div class="set-invite">
+      <div><b>Invite friends</b><small>When they join with your link, they follow you automatically.</small></div>
+      <button class="btn" type="button" onclick="inviteFriends()"><svg class="i"><use href="#i-users"/></svg>Share link</button>
+    </div>
+
+    <h2 class="set-label">Account</h2>
+    <div class="set-card">
+      <details class="set-fold" id="foldProfile">
+        <summary class="set-row"><span class="set-ic" style="--c:#3ccf6e"><svg class="i"><use href="#i-user"/></svg></span><span class="set-txt"><b>Edit profile</b><small>Photo, name, username, bio and links</small></span><svg class="i set-chev"><use href="#i-chev-right"/></svg></summary>
+        <div class="set-panel">
+          <p class="set-help">You can change your display name anytime and your username once a week.</p>
+          <form id="profileForm">
       <div class="profile-row">
         <span id="profilePreview"></span>
         <label class="btn btn-ghost btn-file">Change photo<input id="avatarFile" type="file" accept="image/*" hidden></label>
@@ -1261,40 +1315,52 @@ a.link{color:inherit;text-decoration:underline;text-decoration-thickness:1px;tex
         <button class="btn btn-ghost link-add" id="profileLinkAdd" type="button" onclick="addLinkInput('')"><svg class="i"><use href="#i-plus"/></svg>Add link</button>
       </div>
       <p class="message" id="profileStatus" role="status"></p>
-      <button class="btn btn-primary btn-block" id="profileSave">Save changes</button>
+      <button class="btn btn-sun btn-block" id="profileSave">Save changes</button>
     </form>
-    <div class="settings-section">
-      <h2 class="settings-h">Invite friends</h2>
-      <p class="settings-p">Send your link to friends. When they join with it, they follow you automatically.</p>
-      <button class="btn btn-sun" type="button" onclick="inviteFriends()"><svg class="i"><use href="#i-users"/></svg>Share invite link</button>
-    </div>
-    <div class="settings-section">
-      <h2 class="settings-h">Appearance</h2>
-      <div class="segs theme-segs" role="radiogroup" aria-label="Theme">
-        <button type="button" role="radio" data-theme-opt="dark" onclick="setTheme('dark')"><svg class="i"><use href="#i-moon"/></svg>Dark</button>
-        <button type="button" role="radio" data-theme-opt="light" onclick="setTheme('light')"><svg class="i"><use href="#i-sun"/></svg>Light</button>
-        <button type="button" role="radio" data-theme-opt="system" onclick="setTheme('system')"><svg class="i"><use href="#i-monitor"/></svg>Device</button>
-      </div>
-    </div>
-    <div class="settings-section" id="pushSection">
-      <h2 class="settings-h">Notifications</h2>
-      <p class="settings-note" id="pushNote"></p>
-      <button class="btn btn-ghost" type="button" id="pushBtn" hidden></button>
-    </div>
-    <div class="settings-section" id="installSection" hidden>
-      <h2 class="settings-h">App</h2>
-      <p class="settings-note">Add 4leaf to your home screen so it opens full screen like an app.</p>
-      <button class="btn btn-ghost" type="button" onclick="showInstall(true)"><svg class="i"><use href="#i-download"/></svg>Install 4leaf</button>
-    </div>
-    <form id="passwordForm" class="settings-section">
-      <h2 class="settings-h">Password</h2>
+        </div>
+      </details>
+      <details class="set-fold">
+        <summary class="set-row"><span class="set-ic" style="--c:#f2a93b"><svg class="i" viewBox="0 0 256 256"><path d="M208 84h-28V56a52 52 0 0 0-104 0v28H48a20 20 0 0 0-20 20v104a20 20 0 0 0 20 20h160a20 20 0 0 0 20-20V104a20 20 0 0 0-20-20ZM100 56a28 28 0 0 1 56 0v28h-56Zm104 148H52v-96h152Z"/></svg></span><span class="set-txt"><b>Password</b><small>Change your password</small></span><svg class="i set-chev"><use href="#i-chev-right"/></svg></summary>
+        <div class="set-panel">
+          <form id="passwordForm">
       <label class="field"><span class="field-label">New password <small>At least 6 characters</small></span><input class="input" id="pwNew" type="password" autocomplete="new-password" required minlength="6"></label>
       <label class="field"><span class="field-label">Confirm new password</span><input class="input" id="pwConfirm" type="password" autocomplete="new-password" required minlength="6"></label>
       <p class="message" id="passwordStatus" role="status"></p>
-      <button class="btn btn-ghost btn-block" id="passwordSave">Update password</button>
+      <button class="btn btn-sun btn-block" id="passwordSave">Update password</button>
     </form>
-    <a class="btn btn-ghost btn-block signout" id="adminLink" href="#/admin" hidden><svg class="i"><use href="#i-shield"/></svg>Moderation</a>
-    <button class="btn btn-ghost btn-block signout" onclick="signOut()">Sign out</button>
+        </div>
+      </details>
+    </div>
+
+    <h2 class="set-label">Preferences</h2>
+    <div class="set-card">
+      <div class="set-row set-stack">
+        <span class="set-ic" style="--c:#7b6cf6"><svg class="i"><use href="#i-moon"/></svg></span>
+        <span class="set-txt"><b>Appearance</b></span>
+        <div class="set-ctl"><div class="set-segs theme-segs" role="radiogroup" aria-label="Theme">
+          <button type="button" role="radio" data-theme-opt="dark" onclick="setTheme('dark')"><svg class="i"><use href="#i-moon"/></svg>Dark</button>
+          <button type="button" role="radio" data-theme-opt="light" onclick="setTheme('light')"><svg class="i"><use href="#i-sun"/></svg>Light</button>
+          <button type="button" role="radio" data-theme-opt="system" onclick="setTheme('system')"><svg class="i"><use href="#i-monitor"/></svg>Device</button>
+        </div></div>
+      </div>
+      <div class="set-row set-stack" id="pushSection">
+        <span class="set-ic" style="--c:#e8534a"><svg class="i"><use href="#i-bell"/></svg></span>
+        <span class="set-txt"><b>Notifications</b><small id="pushNote"></small></span>
+        <div class="set-ctl"><button class="btn btn-ghost set-btn" type="button" id="pushBtn" hidden></button></div>
+      </div>
+      <div class="set-row set-stack" id="installSection" hidden>
+        <span class="set-ic" style="--c:#3a8ef0"><svg class="i"><use href="#i-download"/></svg></span>
+        <span class="set-txt"><b>Install 4leaf</b><small>Add it to your home screen so it opens full screen like an app.</small></span>
+        <div class="set-ctl"><button class="btn btn-ghost set-btn" type="button" onclick="showInstall(true)">Install</button></div>
+      </div>
+    </div>
+
+    <h2 class="set-label">More</h2>
+    <div class="set-card">
+      <a class="set-row" id="adminLink" href="#/admin" hidden><span class="set-ic" style="--c:#8a8f98"><svg class="i"><use href="#i-shield"/></svg></span><span class="set-txt"><b>Moderation</b><small>Reports, hidden videos and bans</small></span><svg class="i set-chev"><use href="#i-chev-right"/></svg></a>
+      <a class="set-row" href="privacy.html" target="_blank" rel="noopener"><span class="set-ic" style="--c:#8a8f98"><svg class="i"><use href="#i-file"/></svg></span><span class="set-txt"><b>Privacy policy</b></span><svg class="i set-chev"><use href="#i-chev-right"/></svg></a>
+      <button class="set-row set-danger" type="button" onclick="signOut()"><span class="set-ic" style="--c:#e8534a"><svg class="i"><use href="#i-logout"/></svg></span><span class="set-txt"><b>Sign out</b></span></button>
+    </div>
   </div>
 </section>
 
@@ -4194,6 +4260,7 @@ function renderSettings(){
   $("profileBio").value=me?.bio||"";$("bioCount").textContent=$("profileBio").value.length+"/160";
   $("profileLinks").innerHTML="";(me?.links||[]).forEach(addLinkInput);syncLinkAdd();
   $("profilePreview").innerHTML=avatarHTML(me||{username:currentUser.email},"lg");
+  $("setMe").innerHTML=`${avatarHTML(me||{username:currentUser.email},"lg")}<span class="set-txt"><b>${escapeHTML(me?.display_name||"@"+(me?.username||""))}</b><small>${me?.display_name?"@"+escapeHTML(me.username)+" · ":""}View your profile</small></span><svg class="i set-chev"><use href="#i-chev-right"/></svg>`;
   avatarBlob=null;$("avatarFile").value="";
   setMessage("profileStatus","");
   $("passwordForm").reset();setMessage("passwordStatus","");
