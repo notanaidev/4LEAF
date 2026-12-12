@@ -1020,6 +1020,29 @@ a.set-row:hover,button.set-row:hover,summary.set-row:hover{background:var(--rais
 .set-danger .set-txt b{color:var(--danger)}
 .set-danger .set-ic{color:var(--danger)}
 @media (max-width:520px){.set-panel{padding-left:0}.set-ctl{padding-left:52px}}
+
+/* Settings on wide screens: section menu on the left, everything open on the right */
+.set-nav{display:none}
+@media (min-width:1000px){
+  .doc-narrow.set{max-width:1040px;display:grid;grid-template-columns:220px minmax(0,1fr);column-gap:56px;align-items:start}
+  .set .doc-title{grid-column:1/-1;margin-bottom:28px}
+  .set-nav{display:flex;flex-direction:column;gap:2px;position:sticky;top:24px}
+  .set-nav>*{display:flex;align-items:center;gap:12px;height:42px;padding:0 12px;border-radius:10px;font-size:14px;font-weight:600;color:var(--muted);text-decoration:none;text-align:left;transition:background .15s,color .15s}
+  .set-nav>*[hidden]{display:none}
+  .set-nav>*:hover{background:var(--raise);color:var(--paper)}
+  .set-nav>.on{background:var(--raise);color:var(--paper)}
+  .set-nav .i{width:18px;height:18px}
+  .set-nav .set-nav-out{margin-top:12px;color:var(--danger)}
+  .set-main{max-width:680px;min-width:0}
+  /* sections are always open here, so their headers aren't buttons */
+  .set-fold>summary{cursor:default}
+  .set-fold>summary:hover{background:none}
+  .set-fold>summary .set-chev{display:none}
+  .set-panel{padding-left:52px;animation:none}
+  .set-panel #profileForm,.set-panel #passwordForm{max-width:520px}
+  .set-more{display:none} /* Moderation, privacy and sign out are in the menu */
+  [data-page="settings"] [id]{scroll-margin-top:24px}
+}
 </style>
 </head>
 
@@ -1284,9 +1307,20 @@ a.set-row:hover,button.set-row:hover,summary.set-row:hover{background:var(--rais
 <section class="page page-doc" data-page="settings" aria-labelledby="settingsTitle" hidden>
   <div class="doc doc-narrow set">
     <h1 class="doc-title" id="settingsTitle">Settings</h1>
+    <nav class="set-nav" aria-label="Settings sections">
+      <button type="button" data-go="foldProfile"><svg class="i"><use href="#i-user"/></svg>Profile</button>
+      <button type="button" data-go="foldPassword"><svg class="i" viewBox="0 0 256 256"><path d="M208 84h-28V56a52 52 0 0 0-104 0v28H48a20 20 0 0 0-20 20v104a20 20 0 0 0 20 20h160a20 20 0 0 0 20-20V104a20 20 0 0 0-20-20ZM100 56a28 28 0 0 1 56 0v28h-56Zm104 148H52v-96h152Z"/></svg>Password</button>
+      <button type="button" data-go="setAppearance"><svg class="i"><use href="#i-moon"/></svg>Appearance</button>
+      <button type="button" data-go="pushSection"><svg class="i"><use href="#i-bell"/></svg>Notifications</button>
+      <button type="button" data-go="setInvite"><svg class="i"><use href="#i-users"/></svg>Invite friends</button>
+      <a href="#/admin" class="nav-admin-only" hidden><svg class="i"><use href="#i-shield"/></svg>Moderation</a>
+      <a href="privacy.html" target="_blank" rel="noopener"><svg class="i"><use href="#i-file"/></svg>Privacy policy</a>
+      <button type="button" class="set-nav-out" onclick="signOut()"><svg class="i"><use href="#i-logout"/></svg>Sign out</button>
+    </nav>
+    <div class="set-main">
     <a class="set-me" id="setMe" href="#/me"></a>
 
-    <div class="set-card">
+    <div class="set-card" id="setInvite">
       <div class="set-row"><span class="set-ic accent"><svg class="i"><use href="#i-users"/></svg></span><span class="set-txt"><b>Invite friends</b><small>They follow you automatically when they join with your link</small></span><button class="btn btn-sun set-btn" type="button" onclick="inviteFriends()">Share</button></div>
     </div>
 
@@ -1313,7 +1347,7 @@ a.set-row:hover,button.set-row:hover,summary.set-row:hover{background:var(--rais
     </form>
         </div>
       </details>
-      <details class="set-fold">
+      <details class="set-fold" id="foldPassword">
         <summary class="set-row"><span class="set-ic"><svg class="i" viewBox="0 0 256 256"><path d="M208 84h-28V56a52 52 0 0 0-104 0v28H48a20 20 0 0 0-20 20v104a20 20 0 0 0 20 20h160a20 20 0 0 0 20-20V104a20 20 0 0 0-20-20ZM100 56a28 28 0 0 1 56 0v28h-56Zm104 148H52v-96h152Z"/></svg></span><span class="set-txt"><b>Password</b><small>Change your password</small></span><svg class="i set-chev"><use href="#i-chev-right"/></svg></summary>
         <div class="set-panel">
           <form id="passwordForm">
@@ -1328,7 +1362,7 @@ a.set-row:hover,button.set-row:hover,summary.set-row:hover{background:var(--rais
 
     <div class="section-label set-label"><span>Preferences</span></div>
     <div class="set-card">
-      <div class="set-row set-stack">
+      <div class="set-row set-stack" id="setAppearance">
         <span class="set-ic"><svg class="i"><use href="#i-moon"/></svg></span>
         <span class="set-txt"><b>Appearance</b></span>
         <div class="set-ctl"><div class="set-segs theme-segs" role="radiogroup" aria-label="Theme">
@@ -1349,12 +1383,13 @@ a.set-row:hover,button.set-row:hover,summary.set-row:hover{background:var(--rais
       </div>
     </div>
 
-    <div class="section-label set-label"><span>More</span></div>
-    <div class="set-card">
+    <div class="section-label set-label set-more"><span>More</span></div>
+    <div class="set-card set-more">
       <a class="set-row" id="adminLink" href="#/admin" hidden><span class="set-ic"><svg class="i"><use href="#i-shield"/></svg></span><span class="set-txt"><b>Moderation</b><small>Reports, hidden videos and bans</small></span><svg class="i set-chev"><use href="#i-chev-right"/></svg></a>
       <a class="set-row" href="privacy.html" target="_blank" rel="noopener"><span class="set-ic"><svg class="i"><use href="#i-file"/></svg></span><span class="set-txt"><b>Privacy policy</b></span><svg class="i set-chev"><use href="#i-chev-right"/></svg></a>
       <button class="set-row set-danger" type="button" onclick="signOut()"><span class="set-ic"><svg class="i"><use href="#i-logout"/></svg></span><span class="set-txt"><b>Sign out</b></span></button>
     </div>
+  </div>
   </div>
 </section>
 
@@ -4095,7 +4130,7 @@ let isAdmin=false,adminTab="reports",adminSearchTimer=0;
 async function loadAdmin(){
   isAdmin=false;
   if(currentUser&&db){try{const {data}=await db.rpc("is_admin");isAdmin=data===true;}catch{}}
-  document.querySelectorAll(".nav-admin,#adminLink").forEach(el=>{el.hidden=!isAdmin;});
+  document.querySelectorAll(".nav-admin,#adminLink,.nav-admin-only").forEach(el=>{el.hidden=!isAdmin;});
 }
 function setAdminTab(tab){
   adminTab=tab;
@@ -4242,8 +4277,23 @@ function usernameUnlocksAt(p){
   const t=new Date(new Date(p.username_changed_at).getTime()+7*864e5);
   return t>new Date()?t:null;
 }
+// Wide screens: every section stays open and the menu on the left jumps between them.
+const wideSettings=matchMedia("(min-width:1000px)");
+function syncSettingsLayout(){document.querySelectorAll(".set-fold").forEach(d=>{if(wideSettings.matches)d.open=true;});}
+wideSettings.addEventListener?.("change",syncSettingsLayout);
+document.querySelectorAll(".set-fold>summary").forEach(sm=>sm.addEventListener("click",e=>{if(wideSettings.matches)e.preventDefault();}));
+document.querySelector(".set-nav").addEventListener("click",e=>{
+  const b=e.target.closest("[data-go]");if(!b)return;
+  $(b.dataset.go)?.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
+});
+// Highlight the section you're looking at.
+const setSpy=new IntersectionObserver(es=>{
+  for(const en of es)if(en.isIntersecting)document.querySelectorAll(".set-nav [data-go]").forEach(b=>b.classList.toggle("on",b.dataset.go===en.target.id));
+},{root:document.querySelector('[data-page="settings"]'),rootMargin:"0px 0px -70% 0px"});
+["foldProfile","foldPassword","setAppearance","pushSection","setInvite"].forEach(id=>$(id)&&setSpy.observe($(id)));
 function renderSettings(){
   if(!currentUser)return;
+  syncSettingsLayout();
   if(avatarBlobURL){URL.revokeObjectURL(avatarBlobURL);avatarBlobURL=null;}
   const me=profiles[currentUser.id];
   $("profileName").value=me?.username||"";
