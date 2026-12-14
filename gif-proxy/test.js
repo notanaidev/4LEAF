@@ -1,7 +1,8 @@
 // node test.js — checks the KLIPY URL is built safely and link previews stay on the public internet.
 const assert = require("node:assert");
+const http = require("node:http");
 process.env.KLIPY_KEY = "k";
-const { klipyURL, privateIP, publicURL, parsePreview } = require("./server.js");
+const { klipyURL, privateIP, publicURL, requestPinned, parsePreview } = require("./server.js");
 const u = (q) => new URL(klipyURL(new URLSearchParams(q)));
 assert.match(u("").pathname, /\/gifs\/trending$/);
 assert.match(u("q=cat").pathname, /\/gifs\/search$/);
@@ -27,5 +28,22 @@ assert.equal(parsePreview({ url: "https://ex.com/x", type: "text/html", html: '<
 (async () => {
   for (const u of ["http://127.0.0.1/", "http://localhost/", "http://[::1]/", "http://169.254.169.254/latest", "file:///etc/passwd", "http://user:pw@ex.com/", "http://ex.com:8080/"])
     assert.equal(await publicURL(u), null, u);
+
+  // Prove the outbound request uses the validated IP supplied by the resolver,
+  // rather than doing a second DNS lookup for the hostname.
+  const local = http.createServer((req, res) => {
+    res.end(req.headers.host);
+  });
+  await new Promise((resolve) => local.listen(0, "127.0.0.1", resolve));
+  try {
+    const port = local.address().port;
+    const response = await requestPinned(new URL(`http://preview-test.invalid:${port}/`), [
+      { address: "127.0.0.1", family: 4 },
+    ]);
+    assert.equal(response.status, 200);
+    assert.equal(response.body.toString(), `preview-test.invalid:${port}`);
+  } finally {
+    await new Promise((resolve) => local.close(resolve));
+  }
   console.log("ok");
 })();
