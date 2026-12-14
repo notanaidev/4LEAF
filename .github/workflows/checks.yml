@@ -1,0 +1,23 @@
+name: checks
+
+on:
+  push:
+    branches: [main, "fix/security-and-reliability"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  javascript:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check browser app syntax
+        run: node --check app.js
+      - name: Check GIF proxy syntax
+        run: node --check gif-proxy/server.js
+      - name: Test GIF proxy
+        working-directory: gif-proxy
+        run: npm test
