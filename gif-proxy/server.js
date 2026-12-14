@@ -3,6 +3,7 @@
 // GET /preview?url=        Link preview: reads a public web page's title, description and image (Open Graph).
 const http = require("node:http");
 const dns = require("node:dns").promises;
+const https = require("node:https");
 const net = require("node:net");
 
 const KEY = (process.env.KLIPY_KEY || "").trim();
@@ -27,48 +28,88 @@ function klipyURL(query) {
 // checked again on every redirect, so this can't be used to reach internal services.
 function privateIP(ip) {
   if (net.isIPv4(ip)) {
-    const [a, b] = ip.split(".").map(Number);
-    return a === 0 || a === 10 || a === 127 || a >= 224 || (a === 169 && b === 254) ||
-      (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 100 && b >= 64 && b <= 127);
+    const [a, b, c] = ip.split(".").map(Number);
+    return a === 0 || a === 10 || a === 127 || a >= 224 ||
+      (a === 100 && b >= 64 && b <= 127) ||
+      (a === 169 && b === 254) ||
+      (a === 172 && b >= 16 && b <= 31) ||
+      (a === 192 && (b === 168 || (b === 0 && c === 0) || (b === 0 && c === 2) || (b === 88 && c === 99))) ||
+      (a === 198 && (b === 18 || b === 19 || (b === 51 && c === 100))) ||
+      (a === 203 && b === 0 && c === 113);
   }
   const v = ip.toLowerCase();
   if (v.startsWith("::ffff:")) return privateIP(v.slice(7));
-  return v === "::" || v === "::1" || /^f[cd]/.test(v) || /^fe[89ab]/.test(v);
+  // Only globally-routable IPv6 unicast (2000::/3) is accepted.
+  return !/^[23]/.test(v) || v.startsWith("2001:db8:");
 }
-async function publicURL(raw) {
+async function resolvePublicURL(raw) {
   let u;
   try { u = new URL(raw); } catch { return null; }
   if (!/^https?:$/.test(u.protocol) || u.username || u.password) return null;
   if (u.port && u.port !== "80" && u.port !== "443") return null;
   const host = u.hostname.replace(/^\[|\]$/g, "");
-  const addrs = net.isIP(host) ? [{ address: host }] : await dns.lookup(host, { all: true }).catch(() => []);
-  if (!addrs.length || addrs.some((a) => privateIP(a.address))) return null;
-  return u;
+  const addresses = net.isIP(host)
+    ? [{ address: host, family: net.isIP(host) }]
+    : await dns.lookup(host, { all: true }).catch(() => []);
+  if (!addresses.length || addresses.some((a) => privateIP(a.address))) return null;
+  return { url: u, addresses };
+}
+// Keep the publicURL helper's URL-only return value for callers and tests.
+async function publicURL(raw) {
+  const resolved = await resolvePublicURL(raw);
+  return resolved?.url || null;
+}
+// Use the exact addresses that passed validation for the socket connection. This closes
+// the DNS-rebinding gap between a preflight lookup and fetch's independent DNS lookup.
+function requestPinned(url, addresses) {
+  return new Promise((resolve, reject) => {
+    const transport = url.protocol === "https:" ? https : http;
+    const pinned = addresses[0];
+    const req = transport.request(url, {
+      method: "GET",
+      headers: { "User-Agent": UA, Accept: "text/html,application/xhtml+xml", "Accept-Language": "en" },
+      timeout: 6000,
+      lookup: (_hostname, options, callback) => {
+        if (options && options.all) callback(null, [{ address: pinned.address, family: pinned.family || net.isIP(pinned.address) }]);
+        else callback(null, pinned.address, pinned.family || net.isIP(pinned.address));
+      },
+    }, (res) => {
+      const chunks = [];
+      let bytes = 0;
+      const limit = 500000;
+      res.on("data", (chunk) => {
+        bytes += chunk.length;
+        if (bytes > limit) {
+          req.destroy(new Error("response too large"));
+          return;
+        }
+        chunks.push(chunk);
+      });
+      res.on("end", () => resolve({
+        status: res.statusCode || 0,
+        headers: res.headers,
+        body: Buffer.concat(chunks),
+      }));
+    });
+    req.on("timeout", () => req.destroy(new Error("request timed out")));
+    req.on("error", reject);
+    req.end();
+  });
 }
 const UA = "Mozilla/5.0 (compatible; 4leafBot/1.0; +https://notanaidev.github.io/myfyp/)";
 async function fetchPage(raw) {
   let next = raw;
   for (let hop = 0; hop < 4; hop++) {
-    const u = await publicURL(next);
-    if (!u) throw new Error("blocked");
-    const r = await fetch(u, { redirect: "manual", signal: AbortSignal.timeout(6000),
-      headers: { "User-Agent": UA, Accept: "text/html,application/xhtml+xml", "Accept-Language": "en" } });
-    const loc = r.headers.get("location");
+    const resolved = await resolvePublicURL(next);
+    if (!resolved) throw new Error("blocked");
+    const { url: u, addresses } = resolved;
+    const r = await requestPinned(u, addresses);
+    const loc = r.headers.location;
     if (r.status >= 300 && r.status < 400 && loc) { next = new URL(loc, u).href; continue; }
-    if (!r.ok) throw new Error("status " + r.status);
-    const type = r.headers.get("content-type") || "";
-    if (!/text\/html|application\/xhtml/i.test(type)) { r.body?.cancel().catch(() => {}); return { url: u.href, type, html: "" }; }
-    // The tags we need live in <head>: read at most 500 KB and stop once </head> has arrived.
-    const reader = r.body.getReader(), dec = new TextDecoder();
-    let html = "", bytes = 0;
-    while (bytes < 500000) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      bytes += value.length; html += dec.decode(value, { stream: true });
-      if (/<\/head>/i.test(html)) break;
-    }
-    reader.cancel().catch(() => {});
-    return { url: u.href, type, html };
+    if (r.status < 200 || r.status >= 300) throw new Error("status " + r.status);
+    const type = String(r.headers["content-type"] || "");
+    if (!/text\/html|application\/xhtml/i.test(type)) return { url: u.href, type, html: "" };
+    return { url: u.href, type, html: r.body.toString("utf8") };
   }
   throw new Error("too many redirects");
 }
@@ -175,4 +216,4 @@ const server = http.createServer(async (req, res) => {
 });
 
 if (require.main === module) server.listen(PORT, () => console.log(`myfyp-gifs on :${PORT}`));
-module.exports = { klipyURL, server, privateIP, publicURL, parsePreview };
+module.exports = { klipyURL, server, privateIP, publicURL, resolvePublicURL, requestPinned, parsePreview };
