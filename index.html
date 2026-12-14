@@ -1189,7 +1189,7 @@ a.set-row:hover,button.set-row:hover,summary.set-row:hover{background:var(--rais
         <div class="drop-empty">
           <span class="drop-icon"><svg class="i"><use href="#i-film"/></svg></span>
           <div id="dropLabel"><strong>Drop a video</strong></div>
-          <small>MP4, WebM or MOV up to 100 MB. Vertical works best.<br>Pick several at once to post them all.</small>
+          <small>MP4, WebM or MOV up to 1 GB before optimization. Files must be under 100 MB after optimization; videos over 2 minutes may not compress.<br>Pick several at once to post them all.</small>
           <span class="pick">Select files</span>
         </div>
         <span class="swap">Replace</span>
@@ -4617,6 +4617,7 @@ function xhrUpload(file,url,fields,onProgress,job){
 }
 
 // Re-recording in the browser drops frames and caps at 30 fps, so only do it when a file is over Cloudinary's 100 MB limit.
+const MAX_CLOUDINARY_SIZE=100*1024*1024;
 const OPT_MIN=95*1024*1024, OPT_MAX_SECONDS=120, OPT_LONG_SIDE=1280;
 const OPTIMIZE=true;
 function shouldOptimize(file){
@@ -4684,6 +4685,7 @@ function startUpload(file){
         if(pending===job)showProgress(job);
       }
       if(!CLOUDINARY_CLOUD)throw new Error("Video storage isn't set up yet.");
+      if(body.size>MAX_CLOUDINARY_SIZE)throw new Error("This video is still over 100 MB after optimization. Videos over 2 minutes may need to be shortened before uploading.");
       const {url,fields}=await media("sign",{type:body.type,size:body.size});
       const res=await xhrUpload(body,url,fields,onProgress,job);
       job.path=`${res.public_id}.${res.format}`;
