@@ -4,7 +4,9 @@
 
 ## Project layout
 
-- `index.html` — app shell, styles, and browser-side application logic.
+- `index.html` — app shell and page structure.
+- `styles.css` — application styles.
+- `app.js` — browser-side application logic.
 - `privacy.html` — public privacy policy.
 - `sw.js` and `manifest.webmanifest` — PWA service worker and install metadata.
 - `icons/` — app icons.
@@ -48,5 +50,6 @@ The link-preview endpoint accepts only public HTTP(S) destinations, rejects priv
 ## Checks
 
 - Run `npm test` in `gif-proxy/` after changing the proxy.
+- Run `node --check app.js` and `node --check gif-proxy/server.js` to catch JavaScript syntax errors.
 - SQL migrations should be tested against a disposable Supabase project before production.
 - Test uploads with a short video, a video above the optimization threshold, a video longer than two minutes, and an interrupted upload before publishing.
