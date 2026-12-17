@@ -1306,7 +1306,7 @@ body.rec-open{overflow:hidden}
 <section class="page page-doc" data-page="inbox" aria-labelledby="inboxTitle" hidden>
   <div class="doc doc-narrow">
     <h1 class="doc-title" id="inboxTitle">Activity</h1>
-    <nav class="hub-tabs" aria-label="Inbox"><a href="#/inbox" aria-current="page">Activity<i class="badge act-badge" hidden></i></a><a href="#/dms">Messages<i class="badge dm-badge" hidden></i></a></nav>
+    <nav class="hub-tabs" aria-label="Inbox"><a href="#/inbox" aria-current="page">Activity<i class="badge act-badge" hidden></i></a><a href="#/dms">DMs<i class="badge dm-badge" hidden></i></a></nav>
     <div class="act-chips" role="tablist" aria-label="Show">
       <button class="act-chip" role="tab" data-filter="all" aria-selected="true">All</button>
       <button class="act-chip" role="tab" data-filter="likes" aria-selected="false">Likes</button>
@@ -1321,7 +1321,7 @@ body.rec-open{overflow:hidden}
 <section class="page page-doc" data-page="dms" aria-labelledby="dmsTitle" hidden>
   <div class="doc doc-narrow">
     <h1 class="doc-title" id="dmsTitle">DMs</h1>
-    <nav class="hub-tabs" aria-label="Inbox"><a href="#/inbox">Activity<i class="badge act-badge" hidden></i></a><a href="#/dms" aria-current="page">Messages<i class="badge dm-badge" hidden></i></a></nav>
+    <nav class="hub-tabs" aria-label="Inbox"><a href="#/inbox">Activity<i class="badge act-badge" hidden></i></a><a href="#/dms" aria-current="page">DMs<i class="badge dm-badge" hidden></i></a></nav>
     <label class="searchbar dm-search"><svg class="i"><use href="#i-search"/></svg><input id="dmSearch" type="search" placeholder="Search your DMs" autocomplete="off" aria-label="Search your DMs"></label>
     <div id="dmList"></div>
   </div>
@@ -5726,7 +5726,6 @@ document.addEventListener("visibilitychange",()=>{
     if(section&&!section.classList.contains("paused")&&document.body.dataset.page==="feed")startActiveVideo(activeVideo,section);
   }
 });
-window.addEventListener("offline",()=>toast("You're offline"));
 window.addEventListener("online",()=>toast("Back online"));
 
 // ---------- Deep link ----------
