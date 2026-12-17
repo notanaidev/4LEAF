@@ -607,6 +607,7 @@ button.c-heart:hover>svg.i{color:var(--heart)}
 .replying:not([hidden])+.comment-form{border-top:0}
 .comment-form{display:flex;gap:8px;align-items:center;padding:10px 12px 14px;border-top:1px solid var(--line)}
 .gif-btn{flex-shrink:0;color:var(--muted)}
+label.gif-btn{cursor:pointer}
 .gif-btn:hover{color:var(--paper)}
 .gif-btn svg.i{width:24px;height:24px}
 .gif-picker{display:flex;flex-direction:column;gap:8px;height:min(380px,55vh);padding:10px 12px 0;border-top:1px solid var(--line)}
@@ -1080,6 +1081,20 @@ body.rec-open{overflow:hidden}
 .rec-after .btn{height:50px;padding:0 28px;border-radius:999px;font-size:16px}
 .rec-retake{background:rgba(255,255,255,.18);color:#fff}
 @media (prefers-reduced-motion:reduce){.rec-shutter i{transition:none}}
+
+/* Photos and videos in DMs */
+.msg-gif video{display:block;max-width:240px;max-height:320px;border-radius:14px;background:#000}
+.msg-gif img[data-full]{cursor:zoom-in}
+.msg-pending{position:relative;opacity:.75}
+.msg-pending img,.msg-pending video{display:block;max-width:220px;max-height:260px;border-radius:14px;background:var(--raise)}
+.msg-up{position:absolute;left:8px;bottom:8px;padding:4px 10px;border-radius:999px;background:rgba(0,0,0,.65);color:#fff;font-size:12px;font-weight:600}
+.msg-pending.failed{opacity:1;cursor:pointer}
+.msg-pending.failed .msg-up{background:var(--danger)}
+.photo-viewer{position:fixed;inset:0;z-index:420;background:rgba(0,0,0,.92);display:grid;place-items:center;cursor:zoom-out}
+.photo-viewer[hidden]{display:none}
+.photo-viewer img{max-width:94vw;max-height:90vh;object-fit:contain;border-radius:8px}
+.photo-close{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px}
+.adm-media{display:block;max-width:260px;max-height:300px;border-radius:12px;background:#000}
 </style>
 </head>
 
@@ -1125,6 +1140,7 @@ body.rec-open{overflow:hidden}
   <symbol id="i-shield" viewBox="0 0 256 256"><path d="M208,36H48A20,20,0,0,0,28,56v56c0,54.29,26.32,87.22,48.4,105.29,23.71,19.39,47.44,26,48.44,26.29a12.1,12.1,0,0,0,6.32,0c1-.28,24.73-6.9,48.44-26.29,22.08-18.07,48.4-51,48.4-105.29V56A20,20,0,0,0,208,36Zm-4,76c0,35.71-13.09,64.69-38.91,86.15A126.28,126.28,0,0,1,128,219.38a126.14,126.14,0,0,1-37.09-21.23C65.09,176.69,52,147.71,52,112V60H204Z"/></symbol>
   <symbol id="i-check" viewBox="0 0 256 256"><path d="M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z"/></symbol>
   <symbol id="i-pause" viewBox="0 0 256 256"><path d="M216,48V208a16,16,0,0,1-16,16H160a16,16,0,0,1-16-16V48a16,16,0,0,1,16-16h40A16,16,0,0,1,216,48ZM96,32H56A16,16,0,0,0,40,48V208a16,16,0,0,0,16,16H96a16,16,0,0,0,16-16V48A16,16,0,0,0,96,32Z"/></symbol>
+  <symbol id="i-image" viewBox="0 0 256 256"><path d="M216 36H40a20 20 0 0 0-20 20v144a20 20 0 0 0 20 20h176a20 20 0 0 0 20-20V56a20 20 0 0 0-20-20Zm-4 24v94.34l-25.86-25.86a20 20 0 0 0-28.28 0L136 150.34l-41.86-41.86a20 20 0 0 0-28.28 0L44 130.34V60ZM44 196v-31.72l36-36 81.69 81.72Zm168 0h-21.72l-37.31-37.31L172 138.83l40 40ZM144 100a16 16 0 1 1 16 16 16 16 0 0 1-16-16Z"/></symbol>
   <symbol id="i-camera" viewBox="0 0 256 256"><path d="M208 52h-29.58l-13.18-19.77A12 12 0 0 0 155.25 28h-54.5a12 12 0 0 0-10 5.34L77.58 52H48a28 28 0 0 0-28 28v112a28 28 0 0 0 28 28h160a28 28 0 0 0 28-28V80a28 28 0 0 0-28-28Zm4 140a4 4 0 0 1-4 4H48a4 4 0 0 1-4-4V80a4 4 0 0 1 4-4h36a12 12 0 0 0 10-5.34L107.17 52h41.66L162 71.66A12 12 0 0 0 172 76h36a4 4 0 0 1 4 4ZM128 88a48 48 0 1 0 48 48 48.05 48.05 0 0 0-48-48Zm0 72a24 24 0 1 1 24-24 24 24 0 0 1-24 24Z"/></symbol>
   <symbol id="i-flip" viewBox="0 0 256 256"><path d="M228 48v48a12 12 0 0 1-12 12h-48a12 12 0 0 1 0-24h19l-7.8-7.8a75.55 75.55 0 0 0-53.32-22.26h-.43a75.49 75.49 0 0 0-52.94 21.57 12 12 0 0 1-16.78-17.16A99.38 99.38 0 0 1 125.66 30h.56a99.42 99.42 0 0 1 70.12 29.27l7.66 7.67V48a12 12 0 0 1 24 0Zm-40.75 141.43a75.49 75.49 0 0 1-52.94 21.57h-.43A75.55 75.55 0 0 1 80.56 188.8L72.76 181H92a12 12 0 0 0 0-24H44a12 12 0 0 0-12 12v48a12 12 0 0 0 24 0v-18.94l7.66 7.67A99.42 99.42 0 0 0 133.78 236h.56a99.38 99.38 0 0 0 69.69-28.43 12 12 0 0 0-16.78-17.16Z"/></symbol>
   <symbol id="i-file" viewBox="0 0 256 256"><path d="M216.49 79.52l-56-56A12 12 0 0 0 152 20H56a20 20 0 0 0-20 20v176a20 20 0 0 0 20 20h144a20 20 0 0 0 20-20V88a12 12 0 0 0-3.51-8.48ZM160 57l23 23h-23ZM60 212V44h76v48a12 12 0 0 0 12 12h48v108Zm112-80a12 12 0 0 1-12 12H96a12 12 0 0 1 0-24h64a12 12 0 0 1 12 12Zm0 40a12 12 0 0 1-12 12H96a12 12 0 0 1 0-24h64a12 12 0 0 1 12 12Z"/></symbol>
@@ -1287,6 +1303,7 @@ body.rec-open{overflow:hidden}
   <div class="chat-locked" id="chatLocked" hidden></div>
   <div class="replying" id="chatEditing" hidden>Editing message<button type="button" onclick="stopEditing()" aria-label="Cancel editing"><svg class="i"><use href="#i-x"/></svg></button></div>
   <form class="chat-form" id="chatForm">
+    <label class="icon-btn gif-btn" title="Send photos or videos"><input type="file" id="chatFiles" accept="image/*,video/*" multiple hidden aria-label="Send photos or videos"><svg class="i"><use href="#i-image"/></svg></label>
     <button class="icon-btn gif-btn" type="button" onclick="toggleGifPicker('dm')" aria-label="Send a GIF" title="Send a GIF"><svg class="i"><use href="#i-gif"/></svg></button>
     <input class="input" id="chatInput" maxlength="1000" placeholder="Message…" autocomplete="off" aria-label="Message" oninput="$('chatSend').disabled=!this.value.trim();if(!editingMsg)sendTyping(!!this.value.trim())" onkeydown="if(event.key==='Escape'&&editingMsg)stopEditing()">
     <button class="send" id="chatSend" disabled aria-label="Send message"><svg class="i"><use href="#i-send"/></svg></button>
@@ -1515,6 +1532,11 @@ body.rec-open{overflow:hidden}
       <button class="send" id="commentSend" disabled aria-label="Post comment"><svg class="i"><use href="#i-send"/></svg></button>
     </form>
   </div>
+</div>
+
+<div class="photo-viewer" id="photoViewer" role="dialog" aria-modal="true" aria-label="Photo" hidden onclick="closePhoto()">
+  <img id="photoViewerImg" alt="">
+  <button class="rec-icon photo-close" type="button" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button>
 </div>
 
 <!-- In-app camera: record a video, watch it back, then hand it to the normal upload form. -->
@@ -3927,7 +3949,8 @@ function addMsg(m){
   chatMsgs.set(m.id,m);
   const attrs=m.video_id?` data-video="${escapeHTML(m.video_id)}" role="button" tabindex="0" aria-label="Open shared video"`
     :me?` role="button" tabindex="0" title="Edit message"`:"";
-  const el=toEl(`<div class="msg${me?" me":""}${m.video_id?" msg-video":""}${m.gif_url?" msg-gif":""}" data-mid="${escapeHTML(m.id)}"${m.gif_url?"":attrs}>${msgInner(m)}</div>`);
+  const media=m.gif_url||m.image_path||m.video_path;
+  const el=toEl(`<div class="msg${me?" me":""}${m.video_id?" msg-video":""}${media?" msg-gif":""}" data-mid="${escapeHTML(m.id)}"${media?"":attrs}>${msgInner(m)}</div>`);
   const typing=log.querySelector(".typing");
   if(typing)log.insertBefore(el,typing);else log.appendChild(el);
   hydrateLinkCards(el);
@@ -3954,8 +3977,13 @@ function renderSeen(){
 }
 const chatMsgs=new Map();
 let editingMsg=null;
+// Your own photos and videos sent in DMs (stored on Cloudinary like posts; the lighter copy on slow devices/phones).
+const dmVideoURL=path=>`${CLD}/${liteMode?LITE:STREAM}/${path.replace(/\.[^.]+$/,".mp4")}`;
+const dmPosterURL=path=>`${CLD}/so_0,w_480,c_limit,q_auto,f_auto/${path.replace(/\.[^.]+$/,".jpg")}`;
 function msgInner(m){
   if(m.gif_url)return `<img src="${escapeHTML(m.gif_url)}" alt="GIF" loading="lazy">`;
+  if(m.image_path)return `<img src="${escapeHTML(commentImageURL(m.image_path))}" alt="Photo from ${escapeHTML(nameOf(m.sender_id))}" loading="lazy" data-full="${escapeHTML(commentImageURL(m.image_path,true))}">`;
+  if(m.video_path)return `<video src="${escapeHTML(dmVideoURL(m.video_path))}" poster="${escapeHTML(dmPosterURL(m.video_path))}" controls playsinline preload="none" aria-label="Video from ${escapeHTML(nameOf(m.sender_id))}"></video>`;
   if(m.video_id){
     const v=dmVideos[m.video_id];
     if(v===undefined)return `<div class="mv-text"><span>Loading video…</span></div>`;
@@ -3971,7 +3999,7 @@ function updateMsg(m){
   renderSeen();
 }
 function startEditing(id){
-  const m=chatMsgs.get(id);if(!m||m.video_id||m.gif_url||$("chatForm").hidden)return;
+  const m=chatMsgs.get(id);if(!m||m.video_id||m.gif_url||m.image_path||m.video_path||$("chatForm").hidden)return;
   stopEditing();sendTyping(false);
   editingMsg=id;
   $("chatLog").querySelector(`[data-mid="${CSS.escape(id)}"]`)?.classList.add("editing");
@@ -3990,6 +4018,9 @@ function chatTap(target){
   if(card){if(dmVideos[card.dataset.video])jumpToVideo(card.dataset.video);return true;}
   const b=target.closest(".msg.me");
   if(b){startEditing(b.dataset.mid);return true;}
+  const ph=target.closest(".msg img[data-full]");
+  if(ph){openPhoto(ph.dataset.full,ph.alt);return true;}
+  if(target.closest(".msg video"))return true;
   const r=target.closest("[data-report-m]");
   if(r){openReport("message",r.dataset.reportM,chatMsgs.get(r.dataset.reportM)?.body||"");r.remove();return true;}
   const theirs=target.closest(".msg:not(.me)");
@@ -4068,6 +4099,49 @@ async function renderChat(uid){
   log.scrollTop=log.scrollHeight;
   db.from("messages").update({read_at:new Date().toISOString()}).eq("sender_id",uid).eq("recipient_id",me).is("read_at",null).then(refreshBadge,()=>{});
 }
+// Photos and videos from the camera roll: each shows up right away with its upload progress, then sends.
+const DM_IMG=["image/gif","image/png","image/jpeg","image/webp"],DM_VID=["video/mp4","video/quicktime","video/webm"];
+$("chatFiles").addEventListener("change",e=>{
+  const files=[...e.target.files].slice(0,10);e.target.value="";
+  if(e.target.files.length>10)toast("You can send up to 10 at a time");
+  files.forEach(sendDmFile);
+});
+async function sendDmFile(file){
+  const to=dmWith;if(!to||!currentUser||!db)return;
+  const isImg=DM_IMG.includes(file.type),isVid=DM_VID.includes(file.type);
+  if(!isImg&&!isVid){toast(file.type.startsWith("image/")?"Photos need to be JPG, PNG, GIF or WebP":"Videos need to be MP4, MOV or WebM");return;}
+  if(isImg&&file.size>10*1024*1024){toast("Photos can be up to 10 MB");return;}
+  const local=URL.createObjectURL(file);
+  const tmp=toEl(`<div class="msg me msg-gif msg-pending">${isImg?`<img src="${local}" alt="">`:`<video src="${local}" muted playsinline preload="metadata"></video>`}<span class="msg-up">Sending… 0%</span></div>`);
+  const log=$("chatLog"),typing=log.querySelector(".typing");
+  if(typing)log.insertBefore(tmp,typing);else log.appendChild(tmp);
+  log.scrollTop=log.scrollHeight;
+  const label=tmp.querySelector(".msg-up");
+  try{
+    let row;
+    if(isImg){
+      const sig=await media("sign_image",{size:file.size,type:file.type});
+      const res=await xhrUpload(file,sig.url,sig.fields,p=>{label.textContent=`Sending… ${p}%`;},{});
+      row={body:"Sent a photo",image_path:res.public_id};
+    }else{
+      const job=startUpload(file);
+      const tick=setInterval(()=>{label.textContent=job.stage==="optimizing"?`Preparing… ${job.percent||0}%`:`Sending… ${job.percent||0}%`;},300);
+      try{await job.promise;}finally{clearInterval(tick);}
+      row={body:"Sent a video",video_path:job.path};
+    }
+    const {data,error}=await db.from("messages").insert({sender_id:currentUser.id,recipient_id:to,...row}).select().single();
+    if(error)throw error;
+    tmp.remove();URL.revokeObjectURL(local);
+    if(dmWith===to)addMsg(data);
+  }catch(err){
+    tmp.classList.add("failed");
+    label.textContent=/slow down/i.test(err?.message||"")?"Slow down a little · tap to remove":"Couldn't send · tap to remove";
+    tmp.addEventListener("click",()=>{tmp.remove();URL.revokeObjectURL(local);},{once:true});
+  }
+}
+function openPhoto(src,alt){$("photoViewerImg").src=src;$("photoViewerImg").alt=alt||"";$("photoViewer").hidden=false;}
+function closePhoto(){$("photoViewer").hidden=true;$("photoViewerImg").removeAttribute("src");}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("photoViewer").hidden)closePhoto();});
 async function sendDmGif(url){
   const to=dmWith;if(!to||!currentUser||!db)return;
   const {data,error}=await db.from("messages").insert({sender_id:currentUser.id,recipient_id:to,body:"Sent a GIF",gif_url:url}).select().single();
@@ -4298,7 +4372,9 @@ function adminReportRow(g,reasonsHTML){
   return `<div class="adm-row" data-uid="${u}" data-rids="${g.ids.join(",")}"${r.comment_id?` data-cid="${escapeHTML(r.comment_id)}"`:""}>
     <div class="adm-main">
       <span class="adm-kind">${what}${gone?" (deleted)":""}</span>
-      <p class="adm-excerpt">${escapeHTML(r.excerpt||"")}</p>
+      <p class="adm-excerpt">${escapeHTML((r.excerpt||"").replace(/\n\[(photo|video)\] \S+/g,""))}</p>
+      ${(()=>{const ph=(r.excerpt||"").match(/\[photo\] (\S+)/),vd=(r.excerpt||"").match(/\[video\] (\S+)/);
+        return ph?`<img class="adm-media" src="${escapeHTML(commentImageURL(ph[1]))}" alt="Reported photo">`:vd?`<video class="adm-media" src="${escapeHTML(dmVideoURL(vd[1]))}" controls playsinline preload="none"></video>`:"";})()}
       <small>By <button class="c-user" data-user="${u}">${escapeHTML(nameOf(uid))}</button>. Reported ${g.n} time${g.n===1?"":"s"}, latest ${timeAgo(g.last)}.${g.kind==="message"?" Only the person who received it reported it.":""}</small>
       ${reasonsHTML}
       <div class="adm-actions">
