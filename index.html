@@ -4016,11 +4016,11 @@ function stopEditing(){
 function chatTap(target){
   const card=target.closest("[data-video]");
   if(card){if(dmVideos[card.dataset.video])jumpToVideo(card.dataset.video);return true;}
-  const b=target.closest(".msg.me");
-  if(b){startEditing(b.dataset.mid);return true;}
   const ph=target.closest(".msg img[data-full]");
   if(ph){openPhoto(ph.dataset.full,ph.alt);return true;}
-  if(target.closest(".msg video"))return true;
+  if(target.closest(".msg video,.msg-pending"))return true;
+  const b=target.closest(".msg.me");
+  if(b){startEditing(b.dataset.mid);return true;}
   const r=target.closest("[data-report-m]");
   if(r){openReport("message",r.dataset.reportM,chatMsgs.get(r.dataset.reportM)?.body||"");r.remove();return true;}
   const theirs=target.closest(".msg:not(.me)");
