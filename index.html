@@ -105,6 +105,7 @@ svg.i{width:20px;height:20px;fill:currentColor;flex-shrink:0}
 ::selection{background:var(--sun);color:var(--on-sun)}
 .logo{font:800 22px/1 var(--display);letter-spacing:-.03em;color:var(--paper);text-decoration:none}
 .logo span{color:var(--accent)}
+.logo .logo-word{color:inherit}
 .logo-mark{width:34px;height:34px;flex-shrink:0;display:block}
 .top-logo{display:flex;align-items:center;gap:8px;white-space:nowrap}
 .top-logo .logo-mark{width:28px;height:28px;filter:drop-shadow(0 1px 4px rgba(0,0,0,.4))}
@@ -690,7 +691,8 @@ label.gif-btn{cursor:pointer}
   #soundBtn,.top-more{display:none}
   .rail-phone{display:flex}
   .prof-actions{flex-wrap:nowrap;width:100%}
-  .prof-actions .btn{flex:1;min-width:0;padding:0 10px}
+  .prof-actions .btn{flex:1;min-width:0;padding:0 8px;font-size:13px}
+  .prof-actions .btn svg{display:none}
   .actions{position:absolute;right:10px;bottom:20px;margin:0}
   .pager{display:none}
   .skeleton{width:100%;height:100%;max-height:none;aspect-ratio:auto;border-radius:0}
@@ -1197,7 +1199,7 @@ body.rec-open{overflow:hidden}
 
 <div class="page page-feed theme-dark" data-page="feed">
 <header class="topbar">
-  <a class="logo top-logo" href="#/" aria-hidden="true" tabindex="-1"><img class="logo-mark" src="icons/logo-mark.png?v=4" alt=""><span>4</span>leaf</a>
+  <a class="logo top-logo" href="#/" aria-hidden="true" tabindex="-1"><img class="logo-mark" src="icons/logo-mark.png?v=4" alt=""><span class="logo-word"><span>4</span>leaf</span></a>
   <div class="top-tabs" role="tablist" aria-label="Feed">
     <button class="top-tab" id="tabFollowing" role="tab" aria-selected="false" onclick="setFeedMode('following')">Following</button>
     <button class="top-tab active" id="tabForYou" role="tab" aria-selected="true" onclick="setFeedMode('foryou')">For You</button>
