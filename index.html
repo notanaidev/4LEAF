@@ -106,7 +106,7 @@ svg.i{width:20px;height:20px;fill:currentColor;flex-shrink:0}
 .logo{font:800 22px/1 var(--display);letter-spacing:-.03em;color:var(--paper);text-decoration:none}
 .logo span{color:var(--accent)}
 .logo-mark{width:34px;height:34px;flex-shrink:0;display:block}
-.top-logo{display:flex;align-items:center;gap:8px}
+.top-logo{display:flex;align-items:center;gap:8px;white-space:nowrap}
 .top-logo .logo-mark{width:28px;height:28px;filter:drop-shadow(0 1px 4px rgba(0,0,0,.4))}
 
 /* Buttons and fields */
@@ -173,7 +173,7 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;res
 .nav-upload:active .upload-mark{transform:scale(.94)}
 .nav-upload>span:last-child{display:none}
 .nav-signin{display:none}
-.nav-inbox,.nav-settings{display:none}
+.nav-inbox,.nav-settings,.nav-saved{display:none}
 .nav-item .badge{right:-9px}
 
 /* Feed */
@@ -189,6 +189,13 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;res
 .top-btn{width:38px;height:38px;display:grid;place-items:center;color:var(--paper);border-radius:50%;filter:drop-shadow(0 1px 3px rgba(0,0,0,.5));transition:background .15s}
 .top-btn:hover{background:rgba(244,244,240,.12)}
 
+.offline-bar{position:fixed;left:var(--side);right:0;bottom:var(--nav-h);z-index:40;padding:10px 16px;background:#3a2a00;color:#ffd666;font-size:13px;font-weight:600;text-align:center}
+.feed-end{position:fixed;left:calc(var(--side) + 12px);right:12px;top:calc(68px + env(safe-area-inset-top));max-width:420px;margin:0 auto;z-index:17;display:flex;flex-direction:column;gap:6px;padding:18px 18px 16px;border-radius:16px;background:var(--raise);border:1px solid var(--line);box-shadow:0 12px 40px rgba(0,0,0,.45);font-size:14px;color:var(--muted);animation:sheet .3s var(--ease)}
+.feed-end strong{color:var(--paper);font-size:17px}
+.feed-end-btns{display:flex;gap:8px;margin-top:8px}
+.feed-end-btns .btn{flex:1;padding:0 12px}
+.feed-end-x{position:absolute;top:10px;right:10px;width:32px;height:32px;display:grid;place-items:center;border-radius:50%;color:var(--muted)}
+.feed-end-x:hover{background:var(--raise-2);color:var(--paper)}
 .seek{position:fixed;left:var(--side);right:0;bottom:calc(var(--nav-h) - 8px);height:16px;z-index:15;cursor:pointer;touch-action:none}
 .seek::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:rgba(244,244,240,.2);transition:height .12s,margin .12s}
 .seek i{position:absolute;left:0;top:50%;height:2px;margin-top:-1px;width:0;background:var(--paper);transition:width .18s linear,height .12s,margin .12s}
@@ -301,9 +308,13 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;res
 /* Inbox */
 .bell{position:relative;display:grid;place-items:center}
 .badge{position:absolute;top:-5px;right:-8px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:var(--heart);color:#fff;font:700 10px/17px var(--font);font-style:normal;text-align:center;box-shadow:0 0 0 2px var(--ink)}
-.top-inbox{text-decoration:none}
+.top-search,.rail-phone{display:none}
 
 /* DMs */
+.hub-tabs{display:flex;gap:8px;margin:-4px 0 16px}
+.hub-tabs a{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:999px;background:var(--raise);color:var(--muted);font-size:14px;font-weight:600;text-decoration:none}
+.hub-tabs a[aria-current]{background:var(--paper);color:var(--ink)}
+.hub-tabs .badge{position:static;box-shadow:none}
 .segs .badge{position:static;box-shadow:none;margin-left:2px}
 .page-chat{position:fixed;top:0;bottom:var(--nav-h);left:var(--side);right:0;z-index:5;display:flex;flex-direction:column;background:var(--ink)}
 .chat-head{display:flex;align-items:center;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line)}
@@ -658,14 +669,14 @@ label.gif-btn{cursor:pointer}
   .nav-item.active{background:var(--raise-2)}
   .nav-upload{padding:0 12px}
   .nav-upload>span:last-child{display:inline}
-  .nav-inbox,.nav-settings{display:flex}
+  .nav-inbox,.nav-settings,.nav-saved{display:flex}
+  .nav-hub,.hub-tabs{display:none}
   .nav-admin{display:flex}
   .upload-mark{width:28px;height:28px;border-radius:8px;margin:0 -2px}
   .upload-mark svg.i{width:16px;height:16px}
   .nav-signin{display:inline-flex;margin-top:auto;background:var(--sun);color:var(--on-sun)}
   .nav-signin[hidden]{display:none}
   .toast{top:24px}
-  .top-inbox{display:none}
 }
 
 /* Phones */
@@ -675,6 +686,11 @@ label.gif-btn{cursor:pointer}
   .player video{object-fit:cover}
   .short[data-shape=wide] .player video{object-fit:contain}
   .short-info{right:84px}
+  .top-search{display:grid}
+  #soundBtn,.top-more{display:none}
+  .rail-phone{display:flex}
+  .prof-actions{flex-wrap:nowrap;width:100%}
+  .prof-actions .btn{flex:1;min-width:0;padding:0 10px}
   .actions{position:absolute;right:10px;bottom:20px;margin:0}
   .pager{display:none}
   .skeleton{width:100%;height:100%;max-height:none;aspect-ratio:auto;border-radius:0}
@@ -1160,16 +1176,19 @@ body.rec-open{overflow:hidden}
   <symbol id="i-heart-small" viewBox="0 0 256 256"><path d="M240,102c0,70-103.79,126.66-108.21,129a8,8,0,0,1-7.58,0C119.79,228.66,16,172,16,102A62.07,62.07,0,0,1,78,40c20.65,0,38.73,8.88,50,23.89C139.27,48.88,157.35,40,178,40A62.07,62.07,0,0,1,240,102Z"/></symbol>
 </svg>
 
+<div class="offline-bar" id="offlineBar" role="status" hidden>You're offline. Videos and messages will load when you reconnect.</div>
+
 <aside class="appnav" aria-label="Primary">
   <a class="brand" href="#/" aria-label="4leaf home"><img class="logo-mark" src="icons/logo-mark.png?v=4" alt=""><span class="logo"><span>4</span>leaf</span></a>
   <nav class="nav-items">
     <a class="nav-item" data-nav="feed" href="#/" onclick="if(document.body.dataset.page==='feed'){event.preventDefault();goHome()}"><svg class="i"><use href="#i-home"/></svg><span>Home</span></a>
     <a class="nav-item" data-nav="search" href="#/search"><svg class="i"><use href="#i-compass"/></svg><span>Discover</span></a>
     <a class="nav-item nav-upload" data-nav="upload" href="#/upload"><span class="upload-mark"><svg class="i"><use href="#i-plus"/></svg></span><span>Upload</span></a>
+    <a class="nav-item nav-hub" data-nav="hub" href="#/inbox"><span class="bell"><svg class="i"><use href="#i-bell"/></svg><i class="badge" hidden></i></span><span>Inbox</span></a>
     <a class="nav-item nav-inbox" data-nav="inbox" href="#/inbox"><span class="bell"><svg class="i"><use href="#i-bell"/></svg><i class="badge act-badge" hidden></i></span><span>Activity</span></a>
     <a class="nav-item nav-inbox" data-nav="dms" href="#/dms"><span class="bell"><svg class="i"><use href="#i-send"/></svg><i class="badge dm-badge" hidden></i></span><span>DMs</span></a>
     <a class="nav-item nav-admin" data-nav="admin" href="#/admin" hidden><svg class="i"><use href="#i-shield"/></svg><span>Moderation</span></a>
-    <a class="nav-item" data-nav="saved" href="#/saved"><svg class="i"><use href="#i-saved"/></svg><span>Saved</span></a>
+    <a class="nav-item nav-saved" data-nav="saved" href="#/saved"><svg class="i"><use href="#i-saved"/></svg><span>Saved</span></a>
     <a class="nav-item" data-nav="me" href="#/me"><span id="avatarIconWrap"><svg class="i"><use href="#i-user"/></svg></span><span>Me</span></a>
     <a class="nav-item nav-settings" data-nav="settings" href="#/settings"><svg class="i"><use href="#i-settings"/></svg><span>Settings</span></a>
   </nav>
@@ -1184,10 +1203,9 @@ body.rec-open{overflow:hidden}
     <button class="top-tab active" id="tabForYou" role="tab" aria-selected="true" onclick="setFeedMode('foryou')">For You</button>
   </div>
   <div class="top-actions">
-    <a class="top-btn top-inbox" href="#/dms" aria-label="DMs"><span class="bell"><svg class="i"><use href="#i-send"/></svg><i class="badge dm-badge" hidden></i></span></a>
-    <a class="top-btn top-inbox" href="#/inbox" aria-label="Activity"><span class="bell"><svg class="i"><use href="#i-bell"/></svg><i class="badge act-badge" hidden></i></span></a>
+    <a class="top-btn top-search" href="#/search" aria-label="Search"><svg class="i"><use href="#i-search"/></svg></a>
     <button class="top-btn" id="soundBtn" onclick="toggleSound()" aria-label="Toggle sound"><svg class="i"><use href="#i-mute"/></svg></button>
-    <button class="top-btn" onclick="showDetails()" aria-label="Video details"><svg class="i"><use href="#i-more"/></svg></button>
+    <button class="top-btn top-more" onclick="showDetails()" aria-label="Video details"><svg class="i"><use href="#i-more"/></svg></button>
   </div>
 </header>
 
@@ -1197,6 +1215,16 @@ body.rec-open{overflow:hidden}
 <div class="pager" aria-label="Navigate videos">
   <button id="pagerUp" onclick="pageFeed(-1)" aria-label="Previous video" disabled><svg class="i"><use href="#i-chev-up"/></svg></button>
   <button id="pagerDown" onclick="pageFeed(1)" aria-label="Next video"><svg class="i"><use href="#i-chev-down"/></svg></button>
+</div>
+
+<div class="feed-end" id="feedEnd" role="status" hidden>
+  <strong>You're all caught up</strong>
+  <span>You've seen every video. They'll replay from the start.</span>
+  <div class="feed-end-btns">
+    <button class="btn btn-sun" onclick="$('feedEnd').hidden=true;openUpload()"><svg class="i"><use href="#i-plus"/></svg>Post a video</button>
+    <button class="btn btn-primary" onclick="$('feedEnd').hidden=true;inviteFriends()"><svg class="i"><use href="#i-users"/></svg>Invite friends</button>
+  </div>
+  <button class="feed-end-x" onclick="$('feedEnd').hidden=true" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button>
 </div>
 
 <div class="seek" id="seek" aria-hidden="true"><i id="seekFill"></i></div>
@@ -1210,7 +1238,8 @@ body.rec-open{overflow:hidden}
     <div class="state-icon"><svg class="i"><use href="#i-film"/></svg></div>
     <h2 id="emptyTitle">No videos yet</h2>
     <p id="emptyText">Videos you and others upload will appear here.</p>
-    <button class="btn btn-primary" onclick="openUpload()"><svg class="i"><use href="#i-plus"/></svg>Upload a video</button>
+    <button class="btn btn-primary" id="emptyUpload" onclick="openUpload()"><svg class="i"><use href="#i-plus"/></svg>Upload a video</button>
+    <button class="btn btn-primary" id="emptyRetry" onclick="loadVideos()" hidden>Try again</button>
   </div>
 </div>
 </div>
@@ -1275,6 +1304,7 @@ body.rec-open{overflow:hidden}
 <section class="page page-doc" data-page="inbox" aria-labelledby="inboxTitle" hidden>
   <div class="doc doc-narrow">
     <h1 class="doc-title" id="inboxTitle">Activity</h1>
+    <nav class="hub-tabs" aria-label="Inbox"><a href="#/inbox" aria-current="page">Activity<i class="badge act-badge" hidden></i></a><a href="#/dms">Messages<i class="badge dm-badge" hidden></i></a></nav>
     <div class="act-chips" role="tablist" aria-label="Show">
       <button class="act-chip" role="tab" data-filter="all" aria-selected="true">All</button>
       <button class="act-chip" role="tab" data-filter="likes" aria-selected="false">Likes</button>
@@ -1289,6 +1319,7 @@ body.rec-open{overflow:hidden}
 <section class="page page-doc" data-page="dms" aria-labelledby="dmsTitle" hidden>
   <div class="doc doc-narrow">
     <h1 class="doc-title" id="dmsTitle">DMs</h1>
+    <nav class="hub-tabs" aria-label="Inbox"><a href="#/inbox">Activity<i class="badge act-badge" hidden></i></a><a href="#/dms" aria-current="page">Messages<i class="badge dm-badge" hidden></i></a></nav>
     <label class="searchbar dm-search"><svg class="i"><use href="#i-search"/></svg><input id="dmSearch" type="search" placeholder="Search your DMs" autocomplete="off" aria-label="Search your DMs"></label>
     <div id="dmList"></div>
   </div>
@@ -1355,7 +1386,7 @@ body.rec-open{overflow:hidden}
       <div class="prof-links" id="userProfileLinks" hidden></div>
       <div class="prof-actions" id="userProfileActions"></div>
     </div>
-    <div class="segs" role="tablist" aria-label="Profile"><button role="tab" aria-selected="true"><svg class="i"><use href="#i-grid"/></svg>Posts</button></div>
+    <div class="segs" role="tablist" aria-label="Profile"><button role="tab" aria-selected="true"><svg class="i"><use href="#i-grid"/></svg>Posts</button><button role="tab" aria-selected="false" id="profSavedTab" onclick="location.hash='#/saved'" hidden><svg class="i"><use href="#i-bookmark"/></svg>Saved</button></div>
     <div class="video-grid" id="userProfileGrid"></div>
   </div>
 </section>
@@ -1842,7 +1873,7 @@ function route(){
   }
   showPage(name==="me"||name==="u"?"profile":name);
   const navName=name==="dm"?"dms":name;
-  document.querySelectorAll("[data-nav]").forEach(a=>a.classList.toggle("active",a.dataset.nav===navName));
+  document.querySelectorAll("[data-nav]").forEach(a=>a.classList.toggle("active",a.dataset.nav===navName||(a.dataset.nav==="hub"&&(navName==="inbox"||navName==="dms"))));
   if(name==="search")renderSearchPage();
   else if(name==="upload")renderUploadPage();
   else if(name==="saved")renderSaved();
@@ -1876,6 +1907,13 @@ function showPage(name){
   if(name!=="upload")$("uploadPreview").pause();
 }
 window.addEventListener("hashchange",route);
+function syncOnline(){
+  const off=!navigator.onLine;
+  $("offlineBar").hidden=!off;
+  if(!off&&!$("empty").hidden&&!$("emptyRetry").hidden)loadVideos(); // the feed failed while offline: try it again
+}
+window.addEventListener("online",syncOnline);
+window.addEventListener("offline",syncOnline);
 
 // ---------- Account ----------
 // The same poster wall as the welcome screens, behind the sign-in form (filled as soon as videos are loaded).
@@ -2216,6 +2254,10 @@ function sectionHTML(v,i){
       <button class="action" data-action="share" aria-label="Share">
         <span class="action-icon">${icon("share")}</span><span>Share</span>
       </button>
+      <button class="action rail-phone rail-sound" data-action="mute" aria-label="Toggle sound"><span class="action-icon"><svg class="i"><use href="#i-${soundOn?"sound":"mute"}"/></svg></span></button>
+      <button class="action rail-phone" data-action="more" aria-label="More">
+        <span class="action-icon">${icon("more")}</span>
+      </button>
       ${(()=>{const src=v.sound_id&&soundSources[v.sound_id];
         return `<button class="disc" type="button" data-action="sound" data-sound="${escapeHTML(src?v.sound_id:v.id)}" aria-label="Videos with this sound"><img src="${escapeHTML(posterURL(src||v))}" alt="" loading="lazy"></button>`;})()}
     </div>
@@ -2249,6 +2291,7 @@ function appendSections(videos,startIndex=allVideos.length-videos.length){
 
 let loopAppending=false;
 let loopCycles=0;
+let feedEndShown=false;
 function appendLoopBatch(){
   // Once the server has no more pages, repeat the loaded feed from its beginning.
   // Copies share a data-id with the original, so every per-video DOM update uses sectionsOf().
@@ -2346,6 +2389,7 @@ function activateSection(section){
   activeId=section.dataset.id;
   section.classList.add("active");
   activatedAt=performance.now();
+  if(!feedEndShown&&loopCycles&&Number(section.dataset.index)===allVideos.length){feedEndShown=true;$("feedEnd").hidden=false;}
   video.loop=!autoScroll;
   section.classList.remove("paused","video-error");
   startActiveVideo(video,section);
@@ -2473,9 +2517,11 @@ function dismissSwipeHint(){
 }
 
 // ---------- Feed loaders ----------
-function showEmpty(title,text){
+function showEmpty(title,text,retry=false){
   $("emptyTitle").textContent=title;
   $("emptyText").textContent=text;
+  $("emptyUpload").hidden=retry;
+  $("emptyRetry").hidden=!retry;
   $("empty").hidden=false;
 }
 
@@ -2501,7 +2547,7 @@ async function loadVideos(){
   const {data,error}=await(pre||fetchVideosPage(0,PAGE_SIZE));
   $("loading").hidden=true;
 
-  if(error){$("feed").innerHTML="";showEmpty("Couldn't load videos",error.message);return false;}
+  if(error){$("feed").innerHTML="";showEmpty("Couldn't load videos",navigator.onLine?"Something went wrong on our end. Try again in a moment.":"You're offline. Check your connection and try again.",true);return false;}
 
   let videos=(data||[]).filter(v=>!blocked.has(v.user_id));
   for(const v of pendingLiveVideos.values()){
@@ -2871,6 +2917,7 @@ $("feed").addEventListener("click",async e=>{
     case "share":openShare(id);break;
     case "sound":openSoundPanel(action.dataset.sound);break;
     case "more":showDetails(id);break;
+    case "mute":toggleSound();break;
     case "profile":openUserProfile(action.dataset.uid);break;
     case "follow":toggleFollow(action.dataset.uid);break;
   }
@@ -2878,7 +2925,7 @@ $("feed").addEventListener("click",async e=>{
 
 function toggleSound(){soundOn=!soundOn;applySound();toast(soundOn?"Sound on":"Sound off");}
 function applySound(){
-  $("soundBtn").querySelector("use").setAttribute("href",soundOn?"#i-sound":"#i-mute");
+  document.querySelectorAll("#soundBtn use,.rail-sound use").forEach(u=>u.setAttribute("href",soundOn?"#i-sound":"#i-mute"));
   if(soundOn)hideUnmutePill();
   if(activeVideo)activeVideo.muted=!soundOn;
 }
@@ -3590,6 +3637,7 @@ async function renderProfile(uid){
   $("userProfileName").textContent=p.display_name||"@"+p.username;
   $("userProfileHandle").textContent="@"+p.username;$("userProfileHandle").hidden=!p.display_name;
   $("settingsLink").hidden=!mine;
+  $("profSavedTab").hidden=!mine;
   $("userProfileMeta").innerHTML="";
   $("userProfileBio").innerHTML=captionHTML(p.bio||"");$("userProfileBio").hidden=!p.bio;
   const links=(p.links||[]).filter(safeLink);
@@ -3623,7 +3671,7 @@ async function renderProfile(uid){
   const totalLikes=videos.reduce((s,v)=>s+(stats[String(v.id)]?.likes||0),0);
   const stat=(n,label)=>`<div><b>${fmt(n)}</b><small>${label}</small></div>`;
   $("userProfileMeta").innerHTML=stat(followingCount,"Following")+stat(followers,followers===1?"Follower":"Followers")+stat(totalLikes,totalLikes===1?"Like":"Likes");
-  if(res.error&&!videos.length){grid.innerHTML=emptyNote("search-x","Couldn't load videos","Check your connection and try again.");return;}
+  if(res.error&&!videos.length){grid.innerHTML=emptyNote("search-x","Couldn't load videos","Check your connection and try again.",`<button class="btn btn-primary" onclick="route()">Try again</button>`);return;}
   grid.innerHTML=videos.length?videos.map(v=>mine?`<div class="tile-wrap">${tileHTML(v,true)}<button class="tile-more" onclick="openManage('${escapeHTML(v.id)}')" aria-label="Edit or delete">${icon("more")}</button></div>`:tileHTML(v,true)).join("")
     :mine?emptyNote("film","Share your first video","Your posts will show up here.",`<a class="btn btn-sun" href="#/upload">Upload</a>`)
     :emptyNote("film","No posts yet","When they post, you'll see it here.");
@@ -3689,7 +3737,7 @@ async function renderSaved(){
     if(seg!==savedSeg)return;
     grid.innerHTML=ordered.length?ordered.map(tileHTML).join(""):empty;
   }catch{
-    if(seg===savedSeg)grid.innerHTML=emptyNote("search-x","Couldn't load videos","Check your connection and try again.");
+    if(seg===savedSeg)grid.innerHTML=emptyNote("search-x","Couldn't load videos","Check your connection and try again.",`<button class="btn btn-primary" onclick="route()">Try again</button>`);
   }
 }
 
@@ -3876,7 +3924,7 @@ async function renderInbox(){
   const list=$("inboxList");
   if(!list.children.length)list.innerHTML=gridNote("Loading…");
   const {data,error}=await db.from("notifications").select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(80);
-  if(error){list.innerHTML=emptyNote("search-x","Couldn't load your activity","Check your connection and try again.");return;}
+  if(error){list.innerHTML=emptyNote("search-x","Couldn't load your activity","Check your connection and try again.",`<button class="btn btn-primary" onclick="route()">Try again</button>`);return;}
   const rows=(data||[]).filter(n=>!blocked.has(n.actor_id));
   rows.filter(n=>!n.read_at).forEach(n=>actUnread.add(n.id));
   const vids=[...new Set(rows.map(n=>n.video_id).filter(id=>id&&!actVideos[id]))];
@@ -3909,7 +3957,7 @@ async function renderMessages(){
     db.from("messages").select("*").or(`sender_id.eq.${me},recipient_id.eq.${me}`).order("created_at",{ascending:false}).limit(300),
     db.from("follows").select("follower_id").eq("following_id",me)
   ]);
-  if(res.error){list.innerHTML=emptyNote("search-x","Couldn't load your DMs","Check your connection and try again.");return;}
+  if(res.error){list.innerHTML=emptyNote("search-x","Couldn't load your DMs","Check your connection and try again.",`<button class="btn btn-primary" onclick="route()">Try again</button>`);return;}
   const latest=new Map(),unread={};
   for(const m of res.data||[]){
     const o=m.sender_id===me?m.recipient_id:m.sender_id;
