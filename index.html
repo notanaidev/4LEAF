@@ -4942,7 +4942,7 @@ function finishRecording(){
   const secs=(performance.now()-recStart)/1000;
   if(secs<1||!recChunks.length){recResetUI();recNote("That was too short. Hold on a little longer.");return;}
   recBlob=new Blob(recChunks,{type:(recorder.mimeType||recType).split(";")[0]});
-  const v=$("recReview");v.src=URL.createObjectURL(recBlob);v.classList.toggle("mirror",recFacing==="user");
+  const v=$("recReview");v.src=URL.createObjectURL(recBlob); // not mirrored: this is how it will look when posted
   v.hidden=false;$("recLive").hidden=true;v.play().catch(()=>{});
   $("recShutter").hidden=true;$("recAfter").hidden=false;
 }
