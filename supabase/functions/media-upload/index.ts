@@ -39,11 +39,16 @@ Deno.serve(async (req) => {
 
   const timestamp = String(Math.floor(Date.now() / 1000));
 
+  const authed = () => createClient(env.SUPABASE_URL, env.SUPABASE_ANON_KEY, { global: { headers: { Authorization: `Bearer ${token}` } } });
+
   if (body.action === "sign") {
     const size = Number(body.size);
     if (!String(body.type || "").startsWith("video/") || !(size > 0 && size <= MAX_VIDEO)) {
       return json({ error: "Videos must be under 100 MB." }, 400);
     }
+    // Free-plan credits are shared by everyone: one account gets at most 50 uploads a day.
+    const { data: ok } = await authed().rpc("take_upload_slot");
+    if (!ok) return json({ error: "You've hit today's upload limit (50 videos). Try again tomorrow." }, 429);
     const public_id = `${user.id}/${crypto.randomUUID()}`;
     // Have Cloudinary build the streaming copy (H.264, max 1280px, auto quality) right after upload,
     // so the first viewer doesn't wait for it. Must match the transformation in index.html's videoURL.
@@ -80,20 +85,20 @@ Deno.serve(async (req) => {
   }
 
   if (body.action === "delete") {
-    // Stored paths look like "<user id>/<uuid>.<ext>"; the public_id is the part before the extension.
+    // Videos are stored as "<user id>/<uuid>.<ext>" (public_id is the part before the extension);
+    // pictures in comments and DMs as "<user id>/c/<uuid>".
     const path = String(body.path || "");
-    const m = path.match(PATH);
-    if (!m || !path.startsWith(user.id + "/")) return json({ error: "Not your file." }, 403);
-    const params = { public_id: m[1], timestamp };
+    const m = path.match(PATH), img = /^[0-9a-f-]{36}\/c\/[0-9a-f-]{36}$/.test(path);
+    if ((!m && !img) || !path.startsWith(user.id + "/")) return json({ error: "Not your file." }, 403);
+    const params = { public_id: img ? path : m![1], timestamp };
     const form = new URLSearchParams({ ...params, api_key: KEY, signature: sign(params, SECRET) });
-    const r = await fetch(`${API}/destroy`, { method: "POST", body: form });
+    const r = await fetch(`${img ? IMAGE_API : API}/destroy`, { method: "POST", body: form });
     return json({ ok: r.ok }, r.ok ? 200 : 502);
   }
 
   if (body.action === "usage") {
     // Cloudinary plan usage (credits, storage, bandwidth), for admins only.
-    const authed = createClient(env.SUPABASE_URL, env.SUPABASE_ANON_KEY, { global: { headers: { Authorization: `Bearer ${token}` } } });
-    const { data: admin } = await authed.rpc("is_admin");
+    const { data: admin } = await authed().rpc("is_admin");
     if (!admin) return json({ error: "Admins only." }, 403);
     const r = await fetch("https://api.cloudinary.com/v1_1/vfengiep/usage", {
       headers: { Authorization: "Basic " + btoa(`${KEY}:${SECRET}`) },

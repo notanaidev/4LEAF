@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<script>if(location.hostname==="notanaidev.github.io")location.replace("https://4leaf.pages.dev/"+location.search+location.hash);</script>
+<script>if(location.hostname==="notanaidev.github.io"){const q=new URLSearchParams(location.search);q.set("from","old");location.replace("https://4leaf.pages.dev/?"+q+location.hash);}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101114">
 <link rel="manifest" href="manifest.webmanifest">
@@ -213,7 +213,7 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;res
 .short{content-visibility:auto;contain-intrinsic-size:auto 100vh}
 .short:not(.active) .disc,.short:not(.active) .sound .track span{animation-play-state:paused}
 .short{--ar:.5625;position:relative;width:100%;height:100%;min-height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;align-items:center;justify-content:center;gap:20px;padding:0;overflow:hidden;user-select:none}
-.player{position:relative;height:100%;width:auto;max-width:calc(100vw - var(--side) - 230px);max-height:100%;aspect-ratio:var(--ar);background:#000;flex-shrink:0;overflow:hidden;cursor:pointer;touch-action:manipulation}
+.player{position:relative;height:100%;width:auto;max-width:calc(100vw - var(--side) - 230px);max-height:100%;aspect-ratio:var(--ar);background:#000;flex-shrink:0;overflow:hidden;cursor:pointer;touch-action:manipulation;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .player video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
 .player::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to bottom,rgba(16,17,20,.45),transparent 18%,transparent 55%,rgba(16,17,20,.85))}
 .short.loading .player::before{content:"";position:absolute;z-index:2;left:50%;top:50%;width:30px;height:30px;margin:-15px;border:3px solid rgba(244,244,240,.2);border-top-color:var(--paper);border-radius:50%;animation:spin .7s linear infinite,appear .2s .4s both;pointer-events:none}
@@ -253,10 +253,6 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;res
 @keyframes burst-bit{0%{opacity:1;transform:rotate(var(--a)) translateY(-20px) scale(.4)}100%{opacity:0;transform:rotate(var(--a)) translateY(calc(-1 * var(--d) - 30px)) scale(1)}}
 @keyframes burst{0%{opacity:0;transform:scale(.3) rotate(-25deg)}25%{opacity:1;transform:scale(1.18) rotate(0)}40%{transform:scale(1) rotate(0)}100%{opacity:0;transform:translateY(-60%) scale(.95) rotate(8deg)}}
 .speed-badge{position:absolute;top:16px;left:50%;transform:translateX(-50%);background:rgba(16,17,20,.6);font-size:13px;font-weight:700;padding:4px 12px;border-radius:999px;z-index:6;pointer-events:none}
-.seek-hint{position:absolute;top:50%;transform:translateY(-50%);background:rgba(16,17,20,.6);padding:10px 16px;border-radius:999px;font-size:14px;font-weight:700;z-index:6;pointer-events:none;animation:seekHint .7s ease forwards}
-.seek-hint.left{left:10%}
-.seek-hint.right{right:10%}
-@keyframes seekHint{0%{opacity:0}15%{opacity:1}80%{opacity:1}100%{opacity:0}}
 
 /* Action rail */
 .actions{position:relative;align-self:flex-end;margin-bottom:8px;z-index:4;display:flex;flex-direction:column;align-items:center;gap:16px}
@@ -1797,9 +1793,9 @@ function closeModal(id){
   }
 }
 let toastTimer;
-function toast(text){
+function toast(text,ms=2400){
   const t=$("toast");t.textContent=text;t.classList.add("show");
-  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2400);
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),ms);
 }
 function setMessage(id,text,type=""){
   const el=$(id);el.textContent=text;el.className="message"+(type?" "+type:"");
@@ -1909,6 +1905,12 @@ function showPage(name){
   if(name!=="upload")$("uploadPreview").pause();
 }
 window.addEventListener("hashchange",route);
+// Arrived through the old github.io address (e.g. a home-screen icon saved there): say where the app lives now, once.
+if(new URLSearchParams(location.search).has("from")){
+  const q=new URLSearchParams(location.search);q.delete("from");
+  history.replaceState(null,"",location.pathname+(String(q)?"?"+q:"")+location.hash);
+  try{if(!localStorage.getItem("4leaf_moved")){localStorage.setItem("4leaf_moved","1");setTimeout(()=>toast("4leaf moved to 4leaf.pages.dev. Added it to your home screen? Add it again from here.",9000),1500);}}catch{}
+}
 function syncOnline(){
   const off=!navigator.onLine;
   $("offlineBar").hidden=!off;
@@ -2774,7 +2776,7 @@ function flushWatch(id=activeId){
 }
 function countView(v){
   const id=v.closest(".short")?.dataset.id;
-  if(!id||viewed.has(id)||v.currentTime<2||!db)return;
+  if(!id||viewed.has(id)||v.currentTime<2||!db||!currentUser)return;
   viewed.add(id);
   const st=stats[id]||(stats[id]={likes:0,comments:0,views:0});
   st.views=(st.views||0)+1;
@@ -2837,19 +2839,14 @@ document.addEventListener("pointercancel",()=>{
   }
 });
 
+// A long press on touch screens also opens the browser's video menu, which would cancel the 2x hold.
+document.addEventListener("contextmenu",e=>{if(pressSpeedup&&e.target.closest(".player"))e.preventDefault();});
 function showSpeedBadge(player){
   let b=player.querySelector(".speed-badge");
   if(!b){b=document.createElement("div");b.className="speed-badge";player.appendChild(b);}
   b.textContent="2×";
 }
 function hideSpeedBadge(){document.querySelectorAll(".speed-badge").forEach(b=>b.remove());}
-function showSeekHint(player,text,side){
-  const h=document.createElement("div");
-  h.className="seek-hint "+side;
-  h.textContent=text;
-  player.appendChild(h);
-  setTimeout(()=>h.remove(),700);
-}
 
 // Tap / double-tap zones
 $("feed").addEventListener("click",async e=>{
@@ -2875,14 +2872,8 @@ $("feed").addEventListener("click",async e=>{
       if(tapTimer){clearTimeout(tapTimer);tapTimer=null;}
       const player=e.target.closest(".player");
       const r=player.getBoundingClientRect();
-      const relX=(e.clientX-r.left)/r.width;
-      if(relX<0.35){
-        video.currentTime=Math.max(0,video.currentTime-10);
-        showSeekHint(player,"−10s","left");
-      }else if(relX>0.65){
-        video.currentTime=Math.min(video.duration||0,video.currentTime+10);
-        showSeekHint(player,"+10s","right");
-      }else{
+      // Double tap anywhere likes. (It used to skip ±10s at the edges, which restarted short videos.)
+      {
         const id=section.dataset.id;
         if(!liked.has(id))toggleLike(id);
         if(currentUser){
@@ -2980,15 +2971,19 @@ function setLike(id,on){
   else{liked.delete(id);st.likes=Math.max(0,st.likes-1);}
   updateLikeUI();
 }
+const likeBusy=new Set();
 async function toggleLike(id){
   if(!currentUser){openAuth();setMessage("authMessage","Sign in to like videos.");return;}
-  if(!db)return;
+  if(!db||likeBusy.has(id))return; // a second quick tap could reach the server first and flip the result
+  likeBusy.add(id);
   const on=!liked.has(id);
   setLike(id,on);
-  const {error}=await (on
-    ?db.from("likes").insert({user_id:currentUser.id,video_id:id})
-    :db.from("likes").delete().eq("user_id",currentUser.id).eq("video_id",id));
-  if(error){setLike(id,!on);toast("Couldn't update like");}
+  try{
+    const {error}=await (on
+      ?db.from("likes").insert({user_id:currentUser.id,video_id:id})
+      :db.from("likes").delete().eq("user_id",currentUser.id).eq("video_id",id));
+    if(error){setLike(id,!on);toast("Couldn't update like");}
+  }finally{likeBusy.delete(id);}
 }
 
 // ---------- Saved ----------
@@ -3085,6 +3080,7 @@ async function blockUser(uid){
     const {error}=await db.from("blocks").insert({blocker_id:currentUser.id,blocked_id:uid});
     if(error&&error.code!=="23505")throw error;
     blocked.add(uid);
+    db.from("messages").update({read_at:new Date().toISOString()}).eq("sender_id",uid).eq("recipient_id",currentUser.id).is("read_at",null).then(refreshBadge,()=>{});
     allVideos=allVideos.filter(v=>v.user_id!==uid);
     renderFeed();
     if(!allVideos.length)showEmpty("Nothing here yet","Videos you and others upload will appear here.");
@@ -3129,8 +3125,11 @@ async function deleteVideo(id){
   if(!confirm("Delete this video? This cannot be undone."))return;
   try{
     let error;
-    const res=await db.from("videos").update({deleted_at:new Date().toISOString()}).eq("id",id).eq("user_id",currentUser.id);
+    const res=await db.from("videos").update({deleted_at:new Date().toISOString()}).eq("id",id).eq("user_id",currentUser.id).select("storage_path");
     error=res.error;
+    const path=res.data?.[0]?.storage_path;
+    // Other videos built on this one's sound still need the file.
+    if(path)db.from("videos").select("id",{count:"exact",head:true}).eq("sound_id",id).then(({count,error})=>{if(!error&&!count)media("delete",{path}).catch(()=>{});});
     if(error&&/deleted_at/i.test(error.message||'')){
       const hard=await db.from("videos").delete().eq("id",id);
       error=hard.error;
@@ -3419,7 +3418,10 @@ $("commentForm").addEventListener("submit",async e=>{
   if(replyTarget){row.parent_id=replyTarget.parent;row.reply_to=replyTarget.to;}
   const {data,error}=await db.from("comments").insert(row).select().single();
   btn.disabled=false;
-  if(error){toast(/slow down/i.test(error.message||"")?"Slow down a little":/invalid parent/.test(error.message||"")?"That comment was deleted":"Couldn't post comment");return;}
+  if(error){
+    if(row.image_path)media("delete",{path:row.image_path}).catch(()=>{});
+    toast(/slow down/i.test(error.message||"")?"Slow down a little":/invalid parent/.test(error.message||"")?"That comment was deleted":/row-level security/i.test(error.message||"")?"You can't comment on this video":"Couldn't post comment");return;
+  }
   const el=placeComment(data,true);
   if(!data.parent_id)$("commentList").scrollTop=$("commentList").scrollHeight;
   else if(!el)toast("Reply posted");
@@ -4127,11 +4129,12 @@ async function renderChat(uid){
   $("chatInput").value="";$("chatSend").disabled=true;
   $("chatForm").hidden=true;$("chatLocked").hidden=true;
   const [res,fm]=await Promise.all([
-    db.from("messages").select("*").or(`and(sender_id.eq.${me},recipient_id.eq.${uid}),and(sender_id.eq.${uid},recipient_id.eq.${me})`).order("created_at",{ascending:true}).limit(500),
+    db.from("messages").select("*").or(`and(sender_id.eq.${me},recipient_id.eq.${uid}),and(sender_id.eq.${uid},recipient_id.eq.${me})`).order("created_at",{ascending:false}).limit(500),
     db.from("follows").select("*",{count:"exact",head:true}).eq("follower_id",uid).eq("following_id",me),
     needProfiles([uid])
   ]);
   if(dmWith!==uid)return;
+  res.data?.reverse(); // fetched newest first so long chats keep their latest messages; shown oldest first
   $("chatWho").innerHTML=avatarHTML(profiles[uid],"md")+`<b>${escapeHTML(shownName(uid))}</b>`;
   $("chatWho").onclick=()=>openUserProfile(uid);
   log.innerHTML="";
@@ -4167,8 +4170,8 @@ async function sendDmFile(file){
   if(typing)log.insertBefore(tmp,typing);else log.appendChild(tmp);
   log.scrollTop=log.scrollHeight;
   const label=tmp.querySelector(".msg-up");
+  let row;
   try{
-    let row;
     if(isImg){
       const sig=await media("sign_image",{size:file.size,type:file.type});
       const res=await xhrUpload(file,sig.url,sig.fields,p=>{label.textContent=`Sending… ${p}%`;},{});
@@ -4184,6 +4187,8 @@ async function sendDmFile(file){
     tmp.remove();URL.revokeObjectURL(local);
     if(dmWith===to)addMsg(data);
   }catch(err){
+    const sent=row?.image_path||row?.video_path;
+    if(sent)media("delete",{path:sent}).catch(()=>{}); // uploaded but the message didn't go through
     tmp.classList.add("failed");
     label.textContent=/slow down/i.test(err?.message||"")?"Slow down a little · tap to remove":"Couldn't send · tap to remove";
     tmp.addEventListener("click",()=>{tmp.remove();URL.revokeObjectURL(local);},{once:true});

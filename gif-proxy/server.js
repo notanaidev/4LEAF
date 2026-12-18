@@ -2,6 +2,7 @@
 // GET /gifs?q=&page=&cid=  GIF search: calls KLIPY with the secret key (env KLIPY_KEY), returns KLIPY's JSON.
 // GET /preview?url=        Link preview: reads a public web page's title, description and image (Open Graph).
 const http = require("node:http");
+const https = require("node:https");
 const dns = require("node:dns").promises;
 const net = require("node:net");
 
@@ -46,28 +47,41 @@ async function publicURL(raw) {
   return u;
 }
 const UA = "Mozilla/5.0 (compatible; 4leafBot/1.0; +https://notanaidev.github.io/myfyp/)";
+// The address is checked again at connect time, so a DNS answer that changes between publicURL's check
+// and the request itself (DNS rebinding) still can't reach a private address.
+function safeLookup(host, opts, cb) {
+  dns.lookup(host, { all: true }).then((addrs) => {
+    if (!addrs.length || addrs.some((a) => privateIP(a.address))) return cb(new Error("blocked"));
+    if (opts && opts.all) cb(null, addrs); else cb(null, addrs[0].address, addrs[0].family);
+  }, cb);
+}
+function get(u) {
+  return new Promise((resolve, reject) => {
+    const req = (u.protocol === "https:" ? https : http).get(u, { lookup: safeLookup, timeout: 6000,
+      headers: { "User-Agent": UA, Accept: "text/html,application/xhtml+xml", "Accept-Language": "en" } }, resolve);
+    req.on("timeout", () => req.destroy(new Error("timeout")));
+    req.on("error", reject);
+  });
+}
 async function fetchPage(raw) {
   let next = raw;
   for (let hop = 0; hop < 4; hop++) {
     const u = await publicURL(next);
     if (!u) throw new Error("blocked");
-    const r = await fetch(u, { redirect: "manual", signal: AbortSignal.timeout(6000),
-      headers: { "User-Agent": UA, Accept: "text/html,application/xhtml+xml", "Accept-Language": "en" } });
-    const loc = r.headers.get("location");
-    if (r.status >= 300 && r.status < 400 && loc) { next = new URL(loc, u).href; continue; }
-    if (!r.ok) throw new Error("status " + r.status);
-    const type = r.headers.get("content-type") || "";
-    if (!/text\/html|application\/xhtml/i.test(type)) { r.body?.cancel().catch(() => {}); return { url: u.href, type, html: "" }; }
+    const r = await get(u);
+    const loc = r.headers.location, status = r.statusCode;
+    if (status >= 300 && status < 400 && loc) { r.destroy(); next = new URL(loc, u).href; continue; }
+    if (status < 200 || status >= 300) { r.destroy(); throw new Error("status " + status); }
+    const type = r.headers["content-type"] || "";
+    if (!/text\/html|application\/xhtml/i.test(type)) { r.destroy(); return { url: u.href, type, html: "" }; }
     // The tags we need live in <head>: read at most 500 KB and stop once </head> has arrived.
-    const reader = r.body.getReader(), dec = new TextDecoder();
+    const dec = new TextDecoder();
     let html = "", bytes = 0;
-    while (bytes < 500000) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      bytes += value.length; html += dec.decode(value, { stream: true });
-      if (/<\/head>/i.test(html)) break;
+    for await (const chunk of r) {
+      bytes += chunk.length; html += dec.decode(chunk, { stream: true });
+      if (bytes >= 500000 || /<\/head>/i.test(html)) break;
     }
-    reader.cancel().catch(() => {});
+    r.destroy();
     return { url: u.href, type, html };
   }
   throw new Error("too many redirects");
@@ -175,4 +189,4 @@ const server = http.createServer(async (req, res) => {
 });
 
 if (require.main === module) server.listen(PORT, () => console.log(`myfyp-gifs on :${PORT}`));
-module.exports = { klipyURL, server, privateIP, publicURL, parsePreview };
+module.exports = { klipyURL, server, privateIP, publicURL, parsePreview, safeLookup, fetchPage };

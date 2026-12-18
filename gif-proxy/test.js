@@ -1,7 +1,7 @@
 // node test.js — checks the KLIPY URL is built safely and link previews stay on the public internet.
 const assert = require("node:assert");
 process.env.KLIPY_KEY = "k";
-const { klipyURL, privateIP, publicURL, parsePreview } = require("./server.js");
+const { klipyURL, privateIP, publicURL, parsePreview, safeLookup, fetchPage } = require("./server.js");
 const u = (q) => new URL(klipyURL(new URLSearchParams(q)));
 assert.match(u("").pathname, /\/gifs\/trending$/);
 assert.match(u("q=cat").pathname, /\/gifs\/search$/);
@@ -27,5 +27,7 @@ assert.equal(parsePreview({ url: "https://ex.com/x", type: "text/html", html: '<
 (async () => {
   for (const u of ["http://127.0.0.1/", "http://localhost/", "http://[::1]/", "http://169.254.169.254/latest", "file:///etc/passwd", "http://user:pw@ex.com/", "http://ex.com:8080/"])
     assert.equal(await publicURL(u), null, u);
+  // Checked again when connecting: a name that resolves to a private address is refused.
+  await new Promise((done) => safeLookup("localhost", {}, (err) => { assert.ok(err); done(); }));
   console.log("ok");
 })();
