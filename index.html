@@ -1186,7 +1186,7 @@ body.rec-open{overflow:hidden}
     <a class="nav-item nav-upload" data-nav="upload" href="#/upload"><span class="upload-mark"><svg class="i"><use href="#i-plus"/></svg></span><span>Upload</span></a>
     <a class="nav-item nav-hub" data-nav="hub" href="#/inbox"><span class="bell"><svg class="i"><use href="#i-bell"/></svg><i class="badge" hidden></i></span><span>Inbox</span></a>
     <a class="nav-item nav-inbox" data-nav="inbox" href="#/inbox"><span class="bell"><svg class="i"><use href="#i-bell"/></svg><i class="badge act-badge" hidden></i></span><span>Activity</span></a>
-    <a class="nav-item nav-inbox to-4dm" data-nav="dms" href="https://4dm.pages.dev/" data-to="#/"><span class="bell"><svg class="i"><use href="#i-send"/></svg><i class="badge dm-badge" hidden></i></span><span>DMs</span></a>
+    <a class="nav-item nav-inbox to-4dm" data-nav="dms" href="/dm/" data-to="#/"><span class="bell"><svg class="i"><use href="#i-send"/></svg><i class="badge dm-badge" hidden></i></span><span>DMs</span></a>
     <a class="nav-item nav-admin" data-nav="admin" href="#/admin" hidden><svg class="i"><use href="#i-shield"/></svg><span>Moderation</span></a>
     <a class="nav-item nav-saved" data-nav="saved" href="#/saved"><svg class="i"><use href="#i-saved"/></svg><span>Saved</span></a>
     <a class="nav-item" data-nav="me" href="#/me"><span id="avatarIconWrap"><svg class="i"><use href="#i-user"/></svg></span><span>Me</span></a>
@@ -1304,7 +1304,7 @@ body.rec-open{overflow:hidden}
 <section class="page page-doc" data-page="inbox" aria-labelledby="inboxTitle" hidden>
   <div class="doc doc-narrow">
     <h1 class="doc-title" id="inboxTitle">Activity</h1>
-    <nav class="hub-tabs" aria-label="Inbox"><a href="#/inbox" aria-current="page">Activity<i class="badge act-badge" hidden></i></a><a class="to-4dm" href="https://4dm.pages.dev/" data-to="#/">DMs<i class="badge dm-badge" hidden></i></a><a href="#/dms">Older DMs</a></nav>
+    <nav class="hub-tabs" aria-label="Inbox"><a href="#/inbox" aria-current="page">Activity<i class="badge act-badge" hidden></i></a><a class="to-4dm" href="/dm/" data-to="#/">DMs<i class="badge dm-badge" hidden></i></a><a href="#/dms">Older DMs</a></nav>
     <div class="act-chips" role="tablist" aria-label="Show">
       <button class="act-chip" role="tab" data-filter="all" aria-selected="true">All</button>
       <button class="act-chip" role="tab" data-filter="likes" aria-selected="false">Likes</button>
@@ -1319,8 +1319,8 @@ body.rec-open{overflow:hidden}
 <section class="page page-doc" data-page="dms" aria-labelledby="dmsTitle" hidden>
   <div class="doc doc-narrow">
     <h1 class="doc-title" id="dmsTitle">Older DMs</h1>
-    <nav class="hub-tabs" aria-label="Inbox"><a href="#/inbox">Activity<i class="badge act-badge" hidden></i></a><a class="to-4dm" href="https://4dm.pages.dev/" data-to="#/">DMs<i class="badge dm-badge" hidden></i></a><a href="#/dms" aria-current="page">Older DMs</a></nav>
-    <p class="dm-moved">Your DMs are in 4dm now: sealed chats, groups and calls with the same account. These are your earlier 4leaf messages. <a class="to-4dm" href="https://4dm.pages.dev/" data-to="#/">Open 4dm</a></p>
+    <nav class="hub-tabs" aria-label="Inbox"><a href="#/inbox">Activity<i class="badge act-badge" hidden></i></a><a class="to-4dm" href="/dm/" data-to="#/">DMs<i class="badge dm-badge" hidden></i></a><a href="#/dms" aria-current="page">Older DMs</a></nav>
+    <p class="dm-moved">Your DMs are in 4dm now: sealed chats, groups and calls with the same account. These are your earlier 4leaf messages. <a class="to-4dm" href="/dm/" data-to="#/">Open 4dm</a></p>
     <label class="searchbar dm-search"><svg class="i"><use href="#i-search"/></svg><input id="dmSearch" type="search" placeholder="Search your DMs" autocomplete="off" aria-label="Search your DMs"></label>
     <div id="dmList"></div>
   </div>
@@ -3660,7 +3660,7 @@ async function renderProfile(uid){
   if(currentUser&&!mine&&isFollowing)db.from("follows").select("*",{count:"exact",head:true}).eq("follower_id",uid).eq("following_id",currentUser.id).then(r=>{
     const box=$("userProfileActions");
     if(!r.count||box.dataset.uid!==uid||blocked.has(uid)||box.querySelector(".dm-btn"))return;
-    box.querySelector("[data-action=follow]")?.insertAdjacentHTML("afterend",`<a class="btn btn-ghost dm-btn to-4dm" href="https://4dm.pages.dev/" data-to="#/u/${encodeURIComponent(uid)}">${icon("send")}DM</a>`);
+    box.querySelector("[data-action=follow]")?.insertAdjacentHTML("afterend",`<a class="btn btn-ghost dm-btn to-4dm" href="/dm/" data-to="#/u/${encodeURIComponent(uid)}">${icon("send")}DM</a>`);
   },()=>{});
   const grid=$("userProfileGrid");
   grid.innerHTML=gridNote("Loading videos…");
@@ -3820,20 +3820,11 @@ $("managePin").addEventListener("click",async()=>{
   if(document.body.dataset.page==="profile")renderProfile(currentUser.id);
 });
 
-// ---------- 4dm: DMs live in 4dm (a separate app on the same accounts) ----------
-// Opens 4dm already signed in: the dm-handoff function swaps this session for a one-time code (one use, 60 seconds),
-// sent after the # so it never reaches a server. 4dm's clover button comes back to the page you left.
-const DM_APP="https://4dm.pages.dev/";
-async function open4dm(to="#/"){
-  const back=/^#\/[\w\-/]*$/.test(location.hash)?location.hash:"#/";
-  if(!currentUser||!db){location.href=DM_APP+to;return;}
-  try{
-    const {data:{session}}=await db.auth.getSession();
-    const r=await fetch(`${SUPABASE_URL}/functions/v1/dm-handoff`,{method:"POST",headers:{"content-type":"application/json",apikey:SUPABASE_KEY,authorization:"Bearer "+session.access_token},body:JSON.stringify({action:"create"})});
-    const j=await r.json();
-    if(!r.ok||!j.code)throw new Error(j.error);
-    location.href=`${DM_APP}#/handoff/${j.code}?u=${j.uid}&to=${encodeURIComponent(to)}&r=${encodeURIComponent(back)}`;
-  }catch{location.href=DM_APP+to;} // 4dm asks you to sign in instead
+// ---------- 4dm: DMs live in 4dm, part of this site at /dm/ (functions/dm serves it) ----------
+// Same site, same sign-in. The page you leave goes in sessionStorage, so 4dm's clover button brings you back to it.
+function open4dm(to="#/"){
+  try{if(/^#\/[\w\-/]*$/.test(location.hash))sessionStorage.setItem("4dm:back",location.hash);}catch{}
+  location.href="/dm/"+to;
 }
 document.addEventListener("click",e=>{
   const a=e.target.closest("a.to-4dm");
@@ -4004,7 +3995,7 @@ async function renderMessages(){
   await needProfiles([...latest.keys(),...fresh]);
   const nameAttr=u=>escapeHTML((nameOf(u)+" "+(profiles[u]?.display_name||"")).toLowerCase());
   let html="";
-  if(fresh.length)html+=`<h2 class="dm-label">Start a chat</h2><div class="dm-strip">${fresh.map(u=>`<a class="dm-person to-4dm" href="https://4dm.pages.dev/" data-to="#/u/${encodeURIComponent(u)}" data-name="${nameAttr(u)}">${avatarHTML(profiles[u],"lg")}<span>${escapeHTML(nameOf(u))}</span></a>`).join("")}</div>`;
+  if(fresh.length)html+=`<h2 class="dm-label">Start a chat</h2><div class="dm-strip">${fresh.map(u=>`<a class="dm-person to-4dm" href="/dm/" data-to="#/u/${encodeURIComponent(u)}" data-name="${nameAttr(u)}">${avatarHTML(profiles[u],"lg")}<span>${escapeHTML(nameOf(u))}</span></a>`).join("")}</div>`;
   if(latest.size)html+=`<h2 class="dm-label">Chats</h2><div class="dm-list">${[...latest].map(([o,m])=>{
     const n=unread[o]||0;
     return `<a class="dm-row${n?" unread":""}" href="#/dm/${encodeURIComponent(o)}" data-name="${nameAttr(o)}">

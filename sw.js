@@ -20,7 +20,8 @@ self.addEventListener("notificationclick", (e) => {
   const hash = (e.notification.data && e.notification.data.url) || "";
   e.waitUntil((async () => {
     const wins = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
-    const win = wins.find((w) => w.url.startsWith(self.registration.scope));
+    // 4dm (under /dm/) has its own worker and notifications: only 4leaf's own windows here.
+    const win = wins.find((w) => w.url.startsWith(self.registration.scope) && !new URL(w.url).pathname.startsWith("/dm/"));
     if (win) { await win.focus(); win.postMessage({ open: hash }); return; }
     await self.clients.openWindow(self.registration.scope + hash);
   })());

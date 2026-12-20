@@ -1,9 +1,9 @@
 # 4leaf
 My FYP website
 
-## DMs live in 4dm
+## DMs live in 4dm, at /dm/
 
-The DMs buttons (the sidebar, the Inbox tabs, the DM button on profiles) open [4dm](https://4dm.pages.dev),
-the private-chat app on the same accounts, already signed in: `open4dm()` in `index.html` gets a one-time code
-from 4dm's `dm-handoff` function (one use, 60 seconds) and opens 4dm with it. The DMs badge counts unread 4dm
-messages too. Earlier 4leaf DMs are still under Inbox → Older DMs (`#/dms`).
+4dm (private, end-to-end encrypted chats) is part of this site at `/dm/`. `functions/dm/[[path]].js`, a Cloudflare
+Pages Function, serves it from 4dm's own deployment (4dm.pages.dev, repo notanaidev/4dm); the rest of 4leaf is served
+as before. The DMs buttons (the sidebar, the Inbox tabs, the DM button on profiles) go there, with the same sign-in.
+The DMs badge counts unread 4dm messages too. Earlier 4leaf DMs are still under Inbox, Older DMs (`#/dms`).
