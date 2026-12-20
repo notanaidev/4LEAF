@@ -1320,7 +1320,7 @@ body.rec-open{overflow:hidden}
   <div class="doc doc-narrow">
     <h1 class="doc-title" id="dmsTitle">Older DMs</h1>
     <nav class="hub-tabs" aria-label="Inbox"><a href="#/inbox">Activity<i class="badge act-badge" hidden></i></a><a class="to-4dm" href="/dm/" data-to="#/">DMs<i class="badge dm-badge" hidden></i></a><a href="#/dms" aria-current="page">Older DMs</a></nav>
-    <p class="dm-moved">Your DMs are in 4dm now: sealed chats, groups and calls with the same account. These are your earlier 4leaf messages. <a class="to-4dm" href="/dm/" data-to="#/">Open 4dm</a></p>
+    <p class="dm-moved">DMs have moved: sealed chats, groups and calls. These are your earlier messages. <a class="to-4dm" href="/dm/" data-to="#/">Open DMs</a></p>
     <label class="searchbar dm-search"><svg class="i"><use href="#i-search"/></svg><input id="dmSearch" type="search" placeholder="Search your DMs" autocomplete="off" aria-label="Search your DMs"></label>
     <div id="dmList"></div>
   </div>
@@ -3826,6 +3826,17 @@ function open4dm(to="#/"){
   try{if(/^#\/[\w\-/]*$/.test(location.hash))sessionStorage.setItem("4dm:back",location.hash);}catch{}
   location.href="/dm/"+to;
 }
+// A Home Screen app can stay open for days on old code. Coming back to it after a while with a newer 4leaf out,
+// reload, unless something would be lost (an upload, a draft, an open sheet).
+let pageTag=null,hiddenAt=0;
+const fetchTag=()=>fetch("/",{method:"HEAD",cache:"no-store"}).then(r=>r.headers.get("etag")).catch(()=>null);
+fetchTag().then(t=>pageTag=t);
+document.addEventListener("visibilitychange",async()=>{
+  if(document.hidden){hiddenAt=Date.now();return;}
+  if(!pageTag||Date.now()-hiddenAt<30000)return;
+  const t=await fetchTag();
+  if(t&&t!==pageTag&&!pending&&!bulkItems.length&&!document.querySelector(".overlay.open"))location.reload();
+});
 document.addEventListener("click",e=>{
   const a=e.target.closest("a.to-4dm");
   if(!a||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
