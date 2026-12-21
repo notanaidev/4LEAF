@@ -3829,7 +3829,7 @@ function open4dm(to="#/"){
 // A Home Screen app can stay open for days on old code. Coming back to it after a while with a newer 4leaf out,
 // reload, unless something would be lost (an upload, a draft, an open sheet).
 let pageTag=null,hiddenAt=0;
-const fetchTag=()=>fetch("/",{method:"HEAD",cache:"no-store"}).then(r=>r.headers.get("etag")).catch(()=>null);
+const fetchTag=()=>fetch("/version",{cache:"no-store"}).then(r=>r.ok?r.text():null).catch(()=>null);
 fetchTag().then(t=>pageTag=t);
 document.addEventListener("visibilitychange",async()=>{
   if(document.hidden){hiddenAt=Date.now();return;}
