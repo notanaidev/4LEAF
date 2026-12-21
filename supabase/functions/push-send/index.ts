@@ -3,7 +3,7 @@
 import webpush from "npm:web-push@3.6.7";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const SITE = "https://notanaidev.github.io/myfyp/";
+const SITE = "https://4leaf.pages.dev/";
 const VAPID_PUBLIC = "BCkbRLVqdsoL3xgTIjWuXPfZA7hhWqFP9IrTFwqfK61ujG2srqacd3vzFyuz59jbmcGlIMcC7O7TP2mQls_dyVg";
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 
