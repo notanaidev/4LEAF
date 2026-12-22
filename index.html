@@ -326,7 +326,7 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;res
 
 /* Share sheet */
 .share-note{margin:4px 0 16px;color:var(--muted);font-size:14px}
-.share-people{display:flex;gap:14px;overflow-x:auto;padding:6px 2px 16px;scrollbar-width:none}
+.share-people{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:18px 8px;justify-items:center;max-height:min(460px,48dvh);overflow-y:auto;padding:14px 0 20px;scrollbar-width:none}
 .share-person{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;width:64px;flex-shrink:0;font-size:12px}
 .share-person .av{width:56px;height:56px;transition:opacity .15s}
 .share-person span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -397,7 +397,7 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;res
 .tile-more:hover{background:rgba(0,0,0,.85)}
 .tile-more svg.i{width:18px;height:18px}
 .manage-form{margin-top:18px}
-.manage-thumb{display:block;width:72px;height:96px;border-radius:10px;object-fit:cover;background:var(--raise);margin-bottom:16px}
+.manage-thumb{display:block;width:150px;height:200px;border-radius:8px;object-fit:cover;background:var(--raise);margin-bottom:16px}
 .manage-delete{margin-top:10px}
 .manage-pin{margin-top:10px}
 .pin-badge{position:absolute;top:14px;left:14px;z-index:1;display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px 0 6px;border-radius:999px;background:rgba(0,0,0,.65);color:#fff;font-size:11px;font-weight:700}
@@ -508,8 +508,6 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;res
 
 /* Profile photo crop editor */
 #avatarCropModal{z-index:45}
-#avatarCropModal .crop-dialog{width:min(520px,100%);padding:26px}
-.crop-dialog h2{padding-right:36px}
 .crop-dialog .sub{margin-bottom:18px}
 .crop-layout{display:grid;grid-template-columns:minmax(0,1fr) 112px;align-items:center;justify-items:center;gap:24px;margin:8px 0 18px}
 .crop-stage{position:relative;width:min(100%,320px);aspect-ratio:1;border:2px solid var(--paper);border-radius:50%;overflow:hidden;background:#08090b;box-shadow:0 0 0 999px rgba(0,0,0,.38);touch-action:none;cursor:grab;outline:none}
@@ -537,6 +535,26 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;res
 .dialog h2{margin:0;font:800 28px/1.15 var(--display);letter-spacing:-.03em}
 .dialog .sub{margin:6px 0 20px;color:var(--muted);font-size:14px}
 .dialog-close{position:absolute;top:14px;right:12px}
+/* Full screen: anything with something to fill in or choose */
+.overlay.full{padding:0;background:var(--ink)}
+.full .dialog{width:100%;height:100%;max-height:none;border-radius:0;background:var(--ink);box-shadow:none;animation:full-in .3s var(--ease);
+  padding:calc(clamp(72px,11vh,120px) + env(safe-area-inset-top)) max(20px,calc(50% - 250px)) calc(32px + env(safe-area-inset-bottom))}
+@keyframes full-in{from{transform:translateY(24px);opacity:0}}
+.full .dialog h2{padding:0;font-size:clamp(34px,5vw,48px);line-height:1.08;letter-spacing:-.045em}
+.full .dialog .sub{margin:12px 0 26px;font-size:16px}
+.full .dialog-close{top:calc(18px + env(safe-area-inset-top));right:18px;width:48px;height:48px;background:var(--raise)}
+.full .btn{height:52px;font-size:15.5px}
+.full .report-option{padding:18px;font-size:15.5px}
+/* A popup: only for a yes-or-no question */
+#askModal{z-index:60;background:rgba(0,0,0,.78)}
+.ask{width:min(400px,100%);padding:34px 28px 28px;border-radius:20px;text-align:center;animation:pop-in .32s cubic-bezier(.2,1.2,.3,1)}
+@keyframes pop-in{from{transform:scale(.92);opacity:0}}
+.ask h2{font-size:24px;letter-spacing:-.035em;text-wrap:balance}
+.ask p{margin:8px 0 26px;font-size:15px;color:var(--muted);text-wrap:pretty}
+.ask .btn{height:48px;font-size:15px}
+.ask .btn+.btn{margin-top:8px}
+.btn-stop{background:#d3343c;color:#fff}
+.btn-stop:hover{background:#b92b33}
 .tabs{display:flex;gap:6px;margin-bottom:20px}
 .tabs button{flex:1;height:42px;border-radius:999px;font-size:14.5px;font-weight:650;color:var(--muted);transition:color .15s,background .15s}
 .tabs button[aria-selected="true"]{color:var(--ink);background:var(--paper)}
@@ -551,6 +569,9 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;res
 
 .side-panel .dialog{padding:0;display:flex;flex-direction:column}
 #commentsModal h2{padding:18px 56px 14px 20px;font:750 20px/1.2 var(--display);letter-spacing:-.01em}
+.fit .dialog{display:block;padding:24px 22px;overflow-y:auto}
+.fit .dialog h2{font-size:26px;padding-right:40px;overflow-wrap:anywhere}
+.fit .btn-block,.fit .share-actions .btn{height:48px}
 .side-panel .dialog-close{top:11px;right:11px}
 .sound-panel{flex:1;min-height:0;overflow-y:auto;padding:48px 16px 16px;scrollbar-width:thin}
 .sound-panel .sound-head{gap:16px;margin-bottom:18px}
@@ -713,8 +734,10 @@ label.gif-btn{cursor:pointer}
   .overlay{align-items:flex-end;padding:0}
   .dialog{width:100%;border-radius:16px 16px 0 0;padding:28px 16px calc(20px + env(safe-area-inset-bottom));max-height:90dvh;animation:sheet .3s var(--ease)}
   .side-panel .dialog{height:72dvh;padding:0 0 env(safe-area-inset-bottom)}
-  #avatarCropModal{align-items:center;padding:12px}
-  #avatarCropModal .crop-dialog{width:min(520px,100%);border:1px solid var(--line);border-radius:20px;padding:24px 18px calc(18px + env(safe-area-inset-bottom));max-height:calc(100dvh - 24px)}
+  .full .dialog{border-radius:0;animation:full-in .3s var(--ease);max-height:none}
+  .side-panel.fit .dialog{height:auto;max-height:85dvh;padding:24px 18px calc(22px + env(safe-area-inset-bottom))}
+  #askModal{padding:10px 10px calc(10px + env(safe-area-inset-bottom))}
+  .dialog.ask{border-radius:24px;padding:34px 24px 22px}
   .crop-layout{grid-template-columns:minmax(0,1fr) 80px;gap:14px}
   .crop-stage{width:min(100%,min(58vw,280px))}
   .crop-preview-frame{width:68px;height:68px}
@@ -722,7 +745,6 @@ label.gif-btn{cursor:pointer}
 }
 @media (max-width:560px){.video-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}}
 @media (max-width:380px){
-  #avatarCropModal .crop-dialog{padding:22px 14px calc(14px + env(safe-area-inset-bottom))}
   .crop-layout{grid-template-columns:minmax(0,1fr) 64px;gap:10px}
   .crop-preview-frame{width:56px;height:56px}
 }
@@ -1515,7 +1537,7 @@ body.rec-open{overflow:hidden}
   </div></div>
 </div>
 
-<div class="overlay" id="resetModal" onclick="if(event.target===this)closeModal('resetModal')">
+<div class="overlay full" id="resetModal" onclick="if(event.target===this)closeModal('resetModal')">
   <div class="dialog" role="dialog" aria-labelledby="resetTitle">
     <button class="icon-btn dialog-close" onclick="closeModal('resetModal')" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button>
     <h2 id="resetTitle">Set a new password</h2>
@@ -1528,7 +1550,7 @@ body.rec-open{overflow:hidden}
   </div>
 </div>
 
-<div class="overlay" id="detailsModal" onclick="if(event.target===this)closeModal('detailsModal')">
+<div class="overlay side-panel fit" id="detailsModal" onclick="if(event.target===this)closeModal('detailsModal')">
   <div class="dialog" role="dialog" aria-labelledby="detailsTitle">
     <button class="icon-btn dialog-close" onclick="closeModal('detailsModal')" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button>
     <h2 id="detailsTitle" style="padding-right:36px"></h2>
@@ -1604,7 +1626,7 @@ body.rec-open{overflow:hidden}
   </div>
 </div>
 
-<div class="overlay" id="shareModal" onclick="if(event.target===this)closeModal('shareModal')">
+<div class="overlay side-panel fit" id="shareModal" onclick="if(event.target===this)closeModal('shareModal')">
   <div class="dialog" role="dialog" aria-labelledby="shareTitle">
     <button class="icon-btn dialog-close" onclick="closeModal('shareModal')" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button>
     <h2 id="shareTitle">Send to</h2>
@@ -1618,7 +1640,7 @@ body.rec-open{overflow:hidden}
   </div>
 </div>
 
-<div class="overlay" id="manageModal" onclick="if(event.target===this)closeModal('manageModal')">
+<div class="overlay full" id="manageModal" onclick="if(event.target===this)closeModal('manageModal')">
   <div class="dialog" role="dialog" aria-labelledby="manageTitle">
     <button class="icon-btn dialog-close" onclick="closeModal('manageModal')" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button>
     <h2 id="manageTitle">Edit video</h2>
@@ -1635,7 +1657,7 @@ body.rec-open{overflow:hidden}
   </div>
 </div>
 
-<div class="overlay" id="reportModal" onclick="if(event.target===this)closeModal('reportModal')">
+<div class="overlay full" id="reportModal" onclick="if(event.target===this)closeModal('reportModal')">
   <div class="dialog" role="dialog" aria-labelledby="reportTitle">
     <button class="icon-btn dialog-close" onclick="closeModal('reportModal')" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button>
     <h2 id="reportTitle">Report video</h2>
@@ -1655,7 +1677,7 @@ body.rec-open{overflow:hidden}
   </div>
 </div>
 
-<div class="overlay" id="avatarCropModal" onclick="if(event.target===this)closeModal('avatarCropModal')">
+<div class="overlay full" id="avatarCropModal" onclick="if(event.target===this)closeModal('avatarCropModal')">
   <div class="dialog crop-dialog" role="dialog" aria-labelledby="avatarCropTitle" aria-describedby="avatarCropHint">
     <button class="icon-btn dialog-close" type="button" onclick="closeModal('avatarCropModal')" aria-label="Cancel crop"><svg class="i"><use href="#i-x"/></svg></button>
     <h2 id="avatarCropTitle">Edit profile picture</h2>
@@ -1677,6 +1699,15 @@ body.rec-open{overflow:hidden}
       <button class="btn btn-ghost" id="avatarCropCancel" type="button">Cancel</button>
       <button class="btn btn-primary" id="avatarCropSave" type="button">Save changes</button>
     </div>
+  </div>
+</div>
+
+<div class="overlay" id="askModal" onclick="if(event.target===this)answer(false)">
+  <div class="dialog ask" role="alertdialog" aria-modal="true" tabindex="-1" aria-labelledby="askTitle" aria-describedby="askText">
+    <h2 id="askTitle"></h2>
+    <p id="askText"></p>
+    <button class="btn btn-block" id="askYes" type="button" onclick="answer(true)"></button>
+    <button class="btn btn-ghost btn-block" type="button" onclick="answer(false)">Cancel</button>
   </div>
 </div>
 
@@ -1804,6 +1835,16 @@ function closeModal(id){
     try{lastFocus.focus({preventScroll:true});}catch{}
   }
 }
+// A yes-or-no question. Resolves to true only for the yes button.
+let answerAsk=null;
+function ask(title,text,yes,danger=true){
+  answerAsk?.(false);
+  $("askTitle").textContent=title;$("askText").textContent=text;
+  $("askYes").textContent=yes;$("askYes").className="btn btn-block "+(danger?"btn-stop":"btn-sun");
+  openModal("askModal");
+  return new Promise(r=>answerAsk=r);
+}
+function answer(yes){closeModal("askModal");const r=answerAsk;answerAsk=null;r?.(yes);}
 let toastTimer;
 function toast(text,ms=2400){
   const t=$("toast");t.textContent=text;t.classList.add("show");
@@ -3081,7 +3122,7 @@ async function loadMyBlocks(){
 }
 async function blockUser(uid){
   if(!currentUser||!db)return;
-  if(!confirm("Block this user? Their videos and comments will be hidden from you."))return;
+  if(!await ask("Block this person?","You won't see their videos or comments.","Block"))return;
   try{
     const {error}=await db.from("blocks").insert({blocker_id:currentUser.id,blocked_id:uid});
     if(error&&error.code!=="23505")throw error;
@@ -3128,7 +3169,7 @@ async function deleteVideo(id){
   if(!currentUser||!db)return;
   const v=allVideos.find(x=>String(x.id)===String(id));
   if(v&&v.user_id!==currentUser.id)return;
-  if(!confirm("Delete this video? This cannot be undone."))return;
+  if(!await ask("Delete this video?","It's gone for good, with its likes and comments.","Delete video"))return;
   try{
     let error;
     const res=await db.from("videos").update({deleted_at:new Date().toISOString()}).eq("id",id).eq("user_id",currentUser.id).select("storage_path");
@@ -4498,8 +4539,8 @@ $("adminBody").addEventListener("click",async e=>{
   const b=e.target.closest("[data-adm]");
   if(!b)return;
   const row=b.closest(".adm-row"),vid=row.dataset.vid,uid=row.dataset.uid,act=b.dataset.adm,rids=row.dataset.rids?.split(",");
-  if(act==="delcomment"&&!confirm("Delete this comment for everyone?"))return;
-  if(act==="ban"&&!confirm(`Ban ${nameOf(uid)}? They're signed out, can't sign back in, and their videos disappear for everyone.`))return;
+  if(act==="delcomment"&&!await ask("Delete this comment?","It disappears for everyone.","Delete comment"))return;
+  if(act==="ban"&&!await ask(`Ban ${nameOf(uid)}?`,"They're signed out, can't sign back in, and their videos disappear for everyone.","Ban"))return;
   b.disabled=true;
   let error;
   if(act==="hide"||act==="restore")({error}=await db.rpc("admin_set_hidden",{vid,hide:act==="hide"}));
@@ -5291,9 +5332,9 @@ $("bulkList").addEventListener("click",e=>{
 });
 $("bulkMore").addEventListener("change",()=>{const f=[...$("bulkMore").files];$("bulkMore").value="";bulkAdd(f);});
 $("bulkPost").addEventListener("click",bulkPostAll);
-$("bulkCancel").addEventListener("click",()=>{
+$("bulkCancel").addEventListener("click",async()=>{
   if(bulkPosting)return;
-  if(bulkItems.some(i=>["uploading","uploaded","queued"].includes(i.state))&&!confirm("Cancel all uploads that haven't been posted?"))return;
+  if(bulkItems.some(i=>["uploading","uploaded","queued"].includes(i.state))&&!await ask("Cancel these uploads?","Videos that haven't been posted yet are dropped.","Cancel uploads"))return;
   [...bulkItems].forEach(i=>{if(i.state!=="posted")bulkRemove(i);});
   bulkClose();
 });
@@ -5709,12 +5750,13 @@ const MODAL_IDS=["authModal","resetModal","detailsModal","commentsModal","soundM
 document.addEventListener("keydown",e=>{
   const typing=/INPUT|TEXTAREA/.test(document.activeElement?.tagName);
   if(e.key==="Escape"){
+    if(answerAsk){answer(false);return;}
     MODAL_IDS.forEach(closeModal);
     return;
   }
   // Keep Tab focus inside the open dialog
   if(e.key==="Tab"){
-    const open=document.querySelector(".overlay.open .dialog");
+    const open=[...document.querySelectorAll(".overlay.open .dialog")].at(-1); // the one on top
     if(open){
       const items=[...open.querySelectorAll("button:not([disabled]),input:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex='-1'])")].filter(el=>el.offsetParent!==null||el===document.activeElement);
       if(!items.length){e.preventDefault();return;}
