@@ -321,9 +321,6 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;res
 .share-person{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;width:64px;flex-shrink:0;font-size:12px}
 .share-person .av{width:56px;height:56px;transition:opacity .15s}
 .share-person span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.share-person.sent .av{opacity:.45}
-.sent-mark{position:absolute;top:34px;right:2px;width:22px;height:22px;border-radius:50%;background:var(--sun);color:var(--on-sun);display:grid;place-items:center;box-shadow:0 0 0 2px var(--ink-2)}
-.sent-mark svg.i{width:14px;height:14px}
 .share-actions{display:flex;gap:8px}
 .share-actions .btn{flex:1}
 
@@ -3883,8 +3880,8 @@ $("managePin").addEventListener("click",async()=>{
 
 // ---------- 4dm: DMs live in 4dm, part of this site at /dm/ (functions/dm serves it) ----------
 // Same site, same sign-in. The page you leave goes in sessionStorage, so 4dm's clover button brings you back to it.
-function open4dm(to="#/"){
-  try{if(/^#\/[\w\-/]*$/.test(location.hash))sessionStorage.setItem("4dm:back",location.hash);}catch{}
+function open4dm(to="#/",back=location.hash){
+  try{if(/^#\/[\w\-/]*$/.test(back))sessionStorage.setItem("4dm:back",back);}catch{}
   location.href="/dm/"+to;
 }
 // A Home Screen app can stay open for days on old code. Coming back to it after a while with a newer 4leaf out,
@@ -4355,19 +4352,12 @@ $("shareSearch").addEventListener("input",e=>{
   const q=e.target.value.trim().toLowerCase().replace(/^@/,"");
   $("sharePeople").querySelectorAll(".share-person").forEach(b=>{b.hidden=!!q&&!b.dataset.name.includes(q);});
 });
-$("sharePeople").addEventListener("click",async e=>{
+$("sharePeople").addEventListener("click",e=>{
   const b=e.target.closest("[data-send]");
-  if(!b||b.disabled||!shareId||!currentUser)return;
-  b.disabled=true;
-  const to=b.dataset.send;
-  const {error}=await db.from("messages").insert({sender_id:currentUser.id,recipient_id:to,body:"Shared a video",video_id:shareId});
-  if(error){b.disabled=false;toast(/slow down/i.test(error.message||"")?"Slow down a little":"Couldn't send");return;}
-  // The optional message goes right after the video, as its own message.
-  const note=$("shareMsg").value.trim();
-  if(note)await db.from("messages").insert({sender_id:currentUser.id,recipient_id:to,body:note.slice(0,1000)});
-  b.classList.add("sent");
-  b.insertAdjacentHTML("beforeend",`<i class="sent-mark">${icon("check")}</i>`);
-  toast(`Sent to ${nameOf(to)}`);
+  if(!b||!shareId||!currentUser)return;
+  // DMs are encrypted, so DMs itself has to send it: leave the video here and open that chat, which picks it up.
+  try{sessionStorage.setItem("4dm:share",JSON.stringify({to:b.dataset.send,video:shareId,note:$("shareMsg").value.trim()}));}catch{toast("Couldn't send");return;}
+  open4dm("#/u/"+encodeURIComponent(b.dataset.send),"#/watch/"+shareId);
 });
 $("shareCopy").addEventListener("click",()=>{
   const url=shareURL(shareId);
