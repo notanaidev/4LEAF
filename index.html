@@ -387,6 +387,22 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;res
 .adm-actions .btn{height:32px;padding:0 12px;font-size:13px;border-radius:999px}
 .adm-tag{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:rgba(255,120,120,.15);color:var(--heart);font-size:11px;font-weight:600;vertical-align:1px}
 .adm-user{align-items:center}
+@media (max-width:480px){[data-page=admin] .segs svg.i{display:none}} /* four tabs fit without their icons */
+/* Roles: badges admins give people */
+.role-list{display:flex;flex-wrap:wrap;gap:6px}
+.role-list[hidden]{display:none}
+.role{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:3px 12px 3px 9px;border-radius:999px;background:var(--raise);color:var(--paper);font-size:13px;font-weight:600}
+button.role{min-height:40px;padding:4px 15px 4px 12px;font-size:14px;color:var(--soft)}
+button.role:hover{background:var(--raise-2)}
+button.role[aria-pressed=true]{background:var(--paper);color:var(--ink)}
+.role .x{margin:-3px -9px -3px 0;width:32px;height:32px;display:grid;place-items:center;border-radius:50%;color:var(--muted)}
+.role .x:hover{color:var(--heart)}.role .x svg.i{width:14px;height:14px}
+.c-roles{font-size:13px;letter-spacing:2px}
+.adm-head{margin:28px 0 10px;font-size:17px;font-weight:700}
+.adm-note{margin:0 0 14px;color:var(--muted);font-size:14px}
+.role-new{display:flex;gap:8px;margin:14px 0 24px}
+.role-new input:first-child{width:68px;text-align:center;flex:none}
+.role-new input:nth-child(2){flex:1;min-width:0}
 .adm-user .adm-main{flex-direction:row;align-items:center;gap:10px}
 .adm-user .adm-actions{margin:0 0 0 auto}
 #admUserQ{margin-top:16px}
@@ -1386,6 +1402,7 @@ body.rec-open{overflow:hidden}
       <button role="tab" aria-selected="true" data-atab="reports" onclick="setAdminTab('reports')"><svg class="i"><use href="#i-flag"/></svg>Reports</button>
       <button role="tab" aria-selected="false" data-atab="hidden" onclick="setAdminTab('hidden')"><svg class="i"><use href="#i-film"/></svg>Hidden</button>
       <button role="tab" aria-selected="false" data-atab="users" onclick="setAdminTab('users')"><svg class="i"><use href="#i-users"/></svg>Users</button>
+      <button role="tab" aria-selected="false" data-atab="roles" onclick="setAdminTab('roles')"><svg class="i"><use href="#i-shield"/></svg>Roles</button>
     </div>
     <div id="adminBody"></div>
   </div>
@@ -1413,6 +1430,7 @@ body.rec-open{overflow:hidden}
     <div class="prof">
       <span id="userProfileAvatar"></span>
       <p class="prof-handle" id="userProfileHandle" hidden></p>
+      <div class="role-list" id="userProfileRoles" hidden></div>
       <div class="stats" id="userProfileMeta"></div>
       <p class="prof-bio" id="userProfileBio" hidden></p>
       <div class="prof-links" id="userProfileLinks" hidden></div>
@@ -3202,7 +3220,7 @@ function commentHTML(c){
   const uid=escapeHTML(c.user_id),reply=!!c.parent_id;
   const to=reply&&c.reply_to?`<span class="c-to"><svg class="i"><use href="#i-reply-to"/></svg><button class="c-user" data-user="${escapeHTML(c.reply_to)}">${escapeHTML(nameOf(c.reply_to))}</button></span>`:"";
   return `<div class="comment" data-cid="${escapeHTML(c.id)}" data-uid="${uid}"><button class="c-user" data-user="${uid}" aria-label="${escapeHTML(nameOf(c.user_id))}">${avatarHTML(profiles[c.user_id],reply?"sm":"md")}</button>
-    <div class="comment-body"><div class="comment-head"><button class="c-user" data-user="${uid}">${escapeHTML(shownName(c.user_id))}</button>${c.user_id===owner?` <span class="creator-tag">Creator</span>`:""}${to}</div>
+    <div class="comment-body"><div class="comment-head"><button class="c-user" data-user="${uid}">${escapeHTML(shownName(c.user_id))}</button>${rolesOf(c.user_id).length?` <span class="c-roles" role="img" aria-label="${escapeHTML(rolesOf(c.user_id).map(r=>r.name).join(", "))}" title="${escapeHTML(rolesOf(c.user_id).map(r=>r.name).join(", "))}">${escapeHTML(rolesOf(c.user_id).slice(0,3).map(r=>r.emoji).join(""))}</span>`:""}${c.user_id===owner?` <span class="creator-tag">Creator</span>`:""}${to}</div>
     <div class="comment-text" data-body="${escapeHTML(c.body)}">${captionHTML(c.body)}</div>
     ${c.image_path||c.gif_url?`<img class="comment-img" src="${escapeHTML(c.image_path?commentImageURL(c.image_path):c.gif_url)}" alt="GIF from ${escapeHTML(nameOf(c.user_id))}" loading="lazy" data-full="${escapeHTML(c.image_path?commentImageURL(c.image_path,true):c.gif_url)}">`:""}
     <div class="comment-meta">${timeAgo(c.created_at)}${c.edited_at?`<span class="comment-edited">Edited</span>`:""}${votesHTML(c)}${heartHTML(c,owner)}${reply&&mine?"":`<button data-reply>Reply</button>`}${!reply&&currentUser&&owner===currentUser.id?`<button data-pin>Pin</button>`:""}${mine?`<button data-edit="${escapeHTML(c.id)}">Edit</button>`:""}${mine||(currentUser&&owner===currentUser.id)?`<button class="comment-del" data-del="${escapeHTML(c.id)}">Delete</button>`:""}${currentUser&&!mine?`<button class="comment-report" data-report-c="${escapeHTML(c.id)}">Report</button>`:""}</div>
@@ -3687,6 +3705,8 @@ async function renderProfile(uid){
   $("userProfileAvatar").innerHTML=avatarHTML(p,"lg");$("profileTint").innerHTML=tintHTML(p.avatar_url);
   $("userProfileName").textContent=p.display_name||"@"+p.username;
   $("userProfileHandle").textContent="@"+p.username;$("userProfileHandle").hidden=!p.display_name;
+  const drawRoles=()=>{if($("userProfileActions").dataset.uid!==uid)return;const l=rolesOf(uid);$("userProfileRoles").innerHTML=l.map(r=>`<span class="role">${roleHTML(r)}</span>`).join("");$("userProfileRoles").hidden=!l.length;};
+  $("userProfileActions").dataset.uid=uid;drawRoles();loadRoles().then(drawRoles);
   $("settingsLink").hidden=!mine;
   $("profSavedTab").hidden=!mine;
   $("userProfileMeta").innerHTML="";
@@ -4424,6 +4444,78 @@ $("soundPanelHead").addEventListener("click",soundHeadClick);
 // On phones the panel covers the video, so close it when a video is picked.
 $("soundPanelGrid").addEventListener("click",e=>{if(e.target.closest(".video-tile")&&innerWidth<721)closeModal("soundModal");},true);
 
+// ---------- Roles ----------
+// Badges admins give people in the moderator panel ("roles" and "user_roles" tables). They carry no powers.
+let roles=[],given={}; // given: user id -> role ids
+// shortcut: loads everyone's roles at once, which the API caps at 1000; load per person when more have been given.
+async function loadRoles(){
+  if(!db)return;
+  try{
+    const [a,b]=await Promise.all([db.from("roles").select("*").order("created_at"),db.from("user_roles").select("*")]);
+    if(a.error||b.error)return a.error||b.error;
+    roles=a.data;given={};b.data.forEach(r=>(given[r.user_id]??=[]).push(r.role_id));
+  }catch(e){return e;}
+}
+const rolesOf=uid=>given[uid]?roles.filter(r=>given[uid].includes(r.id)):[];
+loadRoles(); // comments show them too
+const roleHTML=r=>`<span aria-hidden="true">${escapeHTML(r.emoji)}</span>${escapeHTML(r.name)}`;
+async function renderAdminRoles(){
+  const error=await loadRoles(),body=$("adminBody");
+  if(adminTab!=="roles")return;
+  if(error){body.innerHTML=emptyNote("search-x","Couldn't load roles",escapeHTML(error.message));return;}
+  body.innerHTML=`<h2 class="adm-head">Give someone a role</h2>
+    <p class="adm-note">Roles show on their profile and next to their comments. They're just badges: none of them gives access to this panel.</p>
+    <label class="searchbar" id="admRoleQ">${icon("search")}<input type="search" placeholder="Search usernames" aria-label="Search usernames" autocomplete="off"></label><div id="admRolePeople"></div>
+    <h2 class="adm-head">All roles</h2><div class="role-list" id="admRoleList"></div>
+    <form class="role-new" id="admRoleNew"><input class="input" name="emoji" maxlength="16" required placeholder="🎬" aria-label="Emoji" autocomplete="off"><input class="input" name="name" maxlength="24" required placeholder="New role name" aria-label="New role name" autocomplete="off"><button class="btn btn-primary">Add</button></form>`;
+  body.querySelector("#admRoleQ input").addEventListener("input",()=>{clearTimeout(adminSearchTimer);adminSearchTimer=setTimeout(renderRolePeople,250);});
+  $("admRoleNew").addEventListener("submit",async e=>{
+    e.preventDefault();
+    const f=e.target,name=f.name.value.trim().replace(/\s+/g," "),emoji=f.emoji.value.trim();
+    if(!name||!emoji)return;
+    const {data,error}=await db.from("roles").insert({name,emoji}).select().single();
+    if(error){toast(error.code==="23505"?`There's already a role called ${name}`:"Couldn't add that role: "+error.message);return;}
+    roles.push(data);f.reset();drawRoleList();renderRolePeople();toast(`${name} added`);
+  });
+  drawRoleList();renderRolePeople();
+}
+function drawRoleList(){
+  $("admRoleList").innerHTML=roles.map(r=>`<span class="role">${roleHTML(r)}<button class="x" data-role-del="${r.id}" aria-label="Delete ${escapeHTML(r.name)}" title="Delete">${icon("x")}</button></span>`).join("");
+}
+// With nothing typed: the people who already have a role.
+async function renderRolePeople(){
+  const typed=()=>($("admRoleQ")?.querySelector("input").value||"").toLowerCase().replace(/[^a-z0-9_]/g,""),q=typed();
+  const query=db.from("profiles").select("*").order("username").limit(20);
+  const {data,error}=await(q?query.ilike("username",`%${q.replace(/_/g,"\\_")}%`):query.in("id",Object.keys(given).filter(u=>given[u].length)));
+  const box=$("admRolePeople");
+  if(!box||q!==typed())return;
+  if(error){box.innerHTML=emptyNote("search-x","Couldn't load accounts",escapeHTML(error.message));return;}
+  data.forEach(p=>{profiles[p.id]=p;});
+  box.innerHTML=data.map(p=>`<div class="adm-row" data-uid="${escapeHTML(p.id)}"><div class="adm-main">
+      <div class="adm-user"><div class="adm-main">${avatarHTML(p,"md")}<button class="c-user" data-user="${escapeHTML(p.id)}">${escapeHTML(nameOf(p.id))}</button></div></div>
+      <div class="role-list" role="group" aria-label="Roles for ${escapeHTML(nameOf(p.id))}">${roles.map(r=>`<button class="role" data-role="${r.id}" aria-pressed="${!!given[p.id]?.includes(r.id)}">${roleHTML(r)}</button>`).join("")}</div></div></div>`).join("")
+    ||(q?emptyNote("search-x","No accounts match",`Nobody's username contains "${escapeHTML(q)}".`):emptyNote("users","Nobody has a role yet","Search for a username, then tap the roles they should have."));
+}
+$("adminBody").addEventListener("click",async e=>{
+  const b=e.target.closest("[data-role]"),d=e.target.closest("[data-role-del]");
+  if(b){
+    const uid=b.closest(".adm-row").dataset.uid,role=roles.find(r=>r.id===b.dataset.role),on=b.getAttribute("aria-pressed")==="true",row={user_id:uid,role_id:role.id};
+    b.disabled=true;
+    const {error}=await(on?db.from("user_roles").delete().match(row):db.from("user_roles").insert(row));
+    b.disabled=false;
+    if(error&&error.code!=="23505"){toast("Couldn't change that: "+error.message);return;} // 23505: they already have it
+    given[uid]=(given[uid]||[]).filter(x=>x!==role.id).concat(on?[]:role.id);
+    b.setAttribute("aria-pressed",String(!on));
+    toast(on?`${role.name} taken off ${nameOf(uid)}`:`${nameOf(uid)} is now ${role.name}`);
+  }else if(d){
+    const role=roles.find(r=>r.id===d.dataset.roleDel),n=Object.values(given).filter(l=>l.includes(role.id)).length;
+    if(!await ask(`Delete ${role.name}?`,n?`${n} ${n===1?"person loses":"people lose"} this role.`:"Nobody has this role.","Delete role"))return;
+    const {error}=await db.from("roles").delete().eq("id",role.id);
+    if(error){toast("Couldn't delete it: "+error.message);return;}
+    roles=roles.filter(r=>r!==role);drawRoleList();renderRolePeople();toast(`${role.name} deleted`);
+  }
+});
+
 // ---------- Moderation ----------
 let isAdmin=false,adminTab="reports",adminSearchTimer=0;
 async function loadAdmin(){
@@ -4456,6 +4548,7 @@ async function renderAdmin(){
   if(!isAdmin){go("#/");return;}
   const body=$("adminBody"),tab=adminTab;
   body.innerHTML=gridNote("Loading…");
+  if(tab==="roles")return renderAdminRoles();
   if(tab==="users"){
     body.innerHTML=`<label class="searchbar" id="admUserQ">${icon("search")}<input type="search" placeholder="Search usernames" aria-label="Search usernames" autocomplete="off"></label><div id="admUsers"></div>`;
     body.querySelector("input").addEventListener("input",e=>{clearTimeout(adminSearchTimer);adminSearchTimer=setTimeout(()=>renderAdminUsers(e.target.value),250);});
