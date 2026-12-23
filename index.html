@@ -389,20 +389,47 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;res
 .adm-user{align-items:center}
 @media (max-width:480px){[data-page=admin] .segs svg.i{display:none}} /* four tabs fit without their icons */
 /* Roles: badges admins give people */
-.role-list{display:flex;flex-wrap:wrap;gap:6px}
+.role-list{display:flex;flex-wrap:wrap;gap:9px}
 .role-list[hidden]{display:none}
-.role{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:3px 12px 3px 9px;border-radius:999px;background:var(--raise);color:var(--paper);font-size:13px;font-weight:600}
-button.role{min-height:40px;padding:4px 15px 4px 12px;font-size:14px;color:var(--soft)}
-button.role:hover{background:var(--raise-2)}
-button.role[aria-pressed=true]{background:var(--paper);color:var(--ink)}
-.role .x{margin:-3px -9px -3px 0;width:32px;height:32px;display:grid;place-items:center;border-radius:50%;color:var(--muted)}
-.role .x:hover{color:var(--heart)}.role .x svg.i{width:14px;height:14px}
-.c-roles{font-size:13px;letter-spacing:2px}
+/* Role badges (both apps; keep in step): foil and gem finishes, a medallion for the emoji, and a glint that crosses the top one */
+.role{position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:center;gap:9px;min-height:40px;padding:4px 16px 4px 5px;border-radius:13px;font-size:14.5px;font-weight:750;letter-spacing:-.01em;line-height:1.15;color:var(--rt);background:var(--rf);background-size:200% 100%;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1.5px 0 rgba(0,0,0,.28),inset 0 0 0 1px var(--re,rgba(255,255,255,.18)),0 5px 18px -4px var(--rg)}
+.role i{flex:none;width:30px;height:30px;display:grid;place-items:center;border-radius:9px;font-style:normal;font-size:17px;line-height:1;background:var(--rc,rgba(0,0,0,.24));box-shadow:inset 0 1.5px 3px rgba(0,0,0,.35),0 1px 0 rgba(255,255,255,.28)}
+.look-gold{--rf:linear-gradient(105deg,#e2a92f,#ffe596 20%,#fffae0 32%,#f2c44c 48%,#d99b28 66%,#ffe28c 84%,#e0a632);--rt:#3a2300;--rg:rgba(255,196,60,.6);--rc:rgba(110,62,0,.3)}
+.look-holo{--rf:linear-gradient(105deg,#8ff0ff,#c5b3ff 17%,#ffbfe6 34%,#ffe79a 50%,#b4f7cd 66%,#9fb8ff 83%,#8ff0ff);--rt:#1d1145;--rg:rgba(196,160,255,.7);--rc:rgba(255,255,255,.5)}
+.look-midnight{--rf:linear-gradient(105deg,#08080f,#2c2b40 28%,#12111d 48%,#33304a 72%,#08080f);--rt:#ffe09a;--rg:rgba(255,205,110,.34);--re:#d6a748;--rc:linear-gradient(135deg,#ffe9ae,#b98422)}
+.look-ruby{--rf:linear-gradient(105deg,#8a0c2d,#d62a53 28%,#a8123b 48%,#d92f59 72%,#7c0a27);--rt:#fff;--rg:rgba(240,40,90,.6)}
+.look-emerald{--rf:linear-gradient(105deg,#04563a,#0c7f54 28%,#066143 48%,#0e8458 72%,#034a31);--rt:#fff;--rg:rgba(20,200,130,.5)}
+.look-sapphire{--rf:linear-gradient(105deg,#12309a,#2f66e8 28%,#1a41bd 48%,#326aeb 72%,#0f2a86);--rt:#fff;--rg:rgba(60,120,255,.6)}
+.look-amethyst{--rf:linear-gradient(105deg,#4b1591,#8b41ea 28%,#6323bd 48%,#8d45ec 72%,#3f107c);--rt:#fff;--rg:rgba(150,80,255,.6)}
+.look-rose{--rf:linear-gradient(105deg,#eba793,#ffd9cd 20%,#fff2ec 32%,#f0b2a0 48%,#e0957f 66%,#ffd3c5 84%,#e9a48f);--rt:#4a1409;--rg:rgba(255,160,135,.5);--rc:rgba(120,40,20,.24)}
+.look-silver{--rf:linear-gradient(105deg,#b9c3cf,#eef2f7 20%,#fff 32%,#c9d2dc 48%,#a9b4c1 66%,#eaeff5 84%,#b7c1cd);--rt:#1a222d;--rg:rgba(200,215,235,.42);--rc:rgba(30,45,65,.2)}
+.look-bronze{--rf:linear-gradient(105deg,#cb8950,#f0bd8b 20%,#fbdcba 32%,#d99a63 48%,#c07e45 66%,#efbb88 84%,#c8864d);--rt:#2f1400;--rg:rgba(225,145,80,.45);--rc:rgba(80,35,0,.28)}
+.role.top::after{content:"";position:absolute;z-index:1;inset:-20% auto -20% 0;width:46px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);transform:translateX(-80px) skewX(-20deg);animation:glint 6s .6s ease-in-out infinite;pointer-events:none}
+.role.look-holo{animation:holo 9s linear infinite}
+@keyframes glint{0%{transform:translateX(-80px) skewX(-20deg)}22%,100%{transform:translateX(420px) skewX(-20deg)}}
+@keyframes holo{to{background-position:-200% 0}}
+/* small, beside a name */
+.role.mini{min-height:20px;gap:4px;padding:1px 8px 1px 3px;border-radius:7px;font-size:11px;font-weight:750;vertical-align:middle;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(0,0,0,.2),inset 0 0 0 1px var(--re,transparent)}
+.role.mini i{width:auto;height:auto;font-size:11.5px;background:none;box-shadow:none}
+/* a ring in the finish of someone's top role around their picture */
+.role-ring{position:relative;display:block;padding:9px;border-radius:50%;background:var(--rf);background-size:200% 100%;box-shadow:0 0 34px -4px var(--rg)}
+.role-ring .av,.role-ring .avatar{box-shadow:0 0 0 4px var(--ink)}
+.role-ring.look-holo{animation:holo 9s linear infinite}
+@media (prefers-reduced-motion:reduce){.role.top::after{display:none}.role.look-holo,.role-ring.look-holo{animation:none}}
+/* in the moderator panel */
+button.role[aria-pressed=false]{background:var(--raise);color:var(--soft);font-weight:600;box-shadow:none}
+button.role[aria-pressed=false] i{background:none;box-shadow:none}
+button.role[aria-pressed=false]:hover{background:var(--raise-2)}
+.role-rows{display:grid;gap:8px}
+.role-row{display:flex;align-items:center;gap:8px}
+.role-row .role{margin-right:auto}
+.role-row select,.role-new select{flex:none;height:40px;padding:0 10px;border:0;border-radius:11px;background:var(--raise);color:var(--paper);font:600 14px var(--font)}
 .adm-head{margin:28px 0 10px;font-size:17px;font-weight:700}
 .adm-note{margin:0 0 14px;color:var(--muted);font-size:14px}
-.role-new{display:flex;gap:8px;margin:14px 0 24px}
+.role-new{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 24px}
 .role-new input:first-child{width:68px;text-align:center;flex:none}
-.role-new input:nth-child(2){flex:1;min-width:0}
+.role-new input:nth-child(2){flex:1;min-width:150px}
+.role-new select{height:auto}
 .adm-user .adm-main{flex-direction:row;align-items:center;gap:10px}
 .adm-user .adm-actions{margin:0 0 0 auto}
 #admUserQ{margin-top:16px}
@@ -736,7 +763,8 @@ label.gif-btn{cursor:pointer}
   .prof{column-gap:18px}
   .stats{gap:18px}
   .prof-actions .btn{flex:1;min-width:0;padding:0 8px;font-size:13.5px}
-  .prof-actions .btn svg{display:none}
+  .prof-actions .btn:not(.icon-only) svg{display:none}
+  .prof-actions .btn.icon-only{flex:none}
   .pad{position:absolute;right:8px;bottom:18px;margin:0;gap:16px}
   .action{gap:4px;filter:drop-shadow(0 1px 3px rgba(0,0,0,.5))}
   .action .action-icon,.action:hover .action-icon{width:44px;height:34px;background:none}
@@ -3220,7 +3248,7 @@ function commentHTML(c){
   const uid=escapeHTML(c.user_id),reply=!!c.parent_id;
   const to=reply&&c.reply_to?`<span class="c-to"><svg class="i"><use href="#i-reply-to"/></svg><button class="c-user" data-user="${escapeHTML(c.reply_to)}">${escapeHTML(nameOf(c.reply_to))}</button></span>`:"";
   return `<div class="comment" data-cid="${escapeHTML(c.id)}" data-uid="${uid}"><button class="c-user" data-user="${uid}" aria-label="${escapeHTML(nameOf(c.user_id))}">${avatarHTML(profiles[c.user_id],reply?"sm":"md")}</button>
-    <div class="comment-body"><div class="comment-head"><button class="c-user" data-user="${uid}">${escapeHTML(shownName(c.user_id))}</button>${rolesOf(c.user_id).length?` <span class="c-roles" role="img" aria-label="${escapeHTML(rolesOf(c.user_id).map(r=>r.name).join(", "))}" title="${escapeHTML(rolesOf(c.user_id).map(r=>r.name).join(", "))}">${escapeHTML(rolesOf(c.user_id).slice(0,3).map(r=>r.emoji).join(""))}</span>`:""}${c.user_id===owner?` <span class="creator-tag">Creator</span>`:""}${to}</div>
+    <div class="comment-body"><div class="comment-head"><button class="c-user" data-user="${uid}">${escapeHTML(shownName(c.user_id))}</button>${topRoleHTML(c.user_id)}${c.user_id===owner?` <span class="creator-tag">Creator</span>`:""}${to}</div>
     <div class="comment-text" data-body="${escapeHTML(c.body)}">${captionHTML(c.body)}</div>
     ${c.image_path||c.gif_url?`<img class="comment-img" src="${escapeHTML(c.image_path?commentImageURL(c.image_path):c.gif_url)}" alt="GIF from ${escapeHTML(nameOf(c.user_id))}" loading="lazy" data-full="${escapeHTML(c.image_path?commentImageURL(c.image_path,true):c.gif_url)}">`:""}
     <div class="comment-meta">${timeAgo(c.created_at)}${c.edited_at?`<span class="comment-edited">Edited</span>`:""}${votesHTML(c)}${heartHTML(c,owner)}${reply&&mine?"":`<button data-reply>Reply</button>`}${!reply&&currentUser&&owner===currentUser.id?`<button data-pin>Pin</button>`:""}${mine?`<button data-edit="${escapeHTML(c.id)}">Edit</button>`:""}${mine||(currentUser&&owner===currentUser.id)?`<button class="comment-del" data-del="${escapeHTML(c.id)}">Delete</button>`:""}${currentUser&&!mine?`<button class="comment-report" data-report-c="${escapeHTML(c.id)}">Report</button>`:""}</div>
@@ -3705,7 +3733,7 @@ async function renderProfile(uid){
   $("userProfileAvatar").innerHTML=avatarHTML(p,"lg");$("profileTint").innerHTML=tintHTML(p.avatar_url);
   $("userProfileName").textContent=p.display_name||"@"+p.username;
   $("userProfileHandle").textContent="@"+p.username;$("userProfileHandle").hidden=!p.display_name;
-  const drawRoles=()=>{if($("userProfileActions").dataset.uid!==uid)return;const l=rolesOf(uid);$("userProfileRoles").innerHTML=l.map(r=>`<span class="role">${roleHTML(r)}</span>`).join("");$("userProfileRoles").hidden=!l.length;};
+  const drawRoles=()=>{if($("userProfileActions").dataset.uid!==uid)return;const l=rolesOf(uid);$("userProfileRoles").innerHTML=l.map((r,i)=>`<span class="role look-${r.look}${i?"":" top"}">${roleHTML(r)}</span>`).join("");$("userProfileRoles").hidden=!l.length;$("userProfileAvatar").className=l.length?`role-ring look-${l[0].look}`:"";};
   $("userProfileActions").dataset.uid=uid;drawRoles();loadRoles().then(drawRoles);
   $("settingsLink").hidden=!mine;
   $("profSavedTab").hidden=!mine;
@@ -4458,30 +4486,41 @@ async function loadRoles(){
 }
 const rolesOf=uid=>given[uid]?roles.filter(r=>given[uid].includes(r.id)):[];
 loadRoles(); // comments show them too
-const roleHTML=r=>`<span aria-hidden="true">${escapeHTML(r.emoji)}</span>${escapeHTML(r.name)}`;
+const LOOKS=["gold","holo","midnight","ruby","emerald","sapphire","amethyst","rose","silver","bronze"];
+const LOOK_NAMES={holo:"Holographic",rose:"Rose gold"};
+const lookOptions=on=>LOOKS.map(l=>`<option value="${l}"${l===on?" selected":""}>${LOOK_NAMES[l]||l[0].toUpperCase()+l.slice(1)}</option>`).join("");
+const roleHTML=r=>`<i aria-hidden="true">${escapeHTML(r.emoji)}</i>${escapeHTML(r.name)}`;
+// Beside a name there's room for one: the first of their roles in the panel's list.
+const topRoleHTML=uid=>{const l=rolesOf(uid);return l.length?` <span class="role mini look-${l[0].look}" title="${escapeHTML(l.map(r=>r.name).join(", "))}">${roleHTML(l[0])}</span>`:"";};
 async function renderAdminRoles(){
   const error=await loadRoles(),body=$("adminBody");
   if(adminTab!=="roles")return;
   if(error){body.innerHTML=emptyNote("search-x","Couldn't load roles",escapeHTML(error.message));return;}
   body.innerHTML=`<h2 class="adm-head">Give someone a role</h2>
-    <p class="adm-note">Roles show on their profile and next to their comments. They're just badges: none of them gives access to this panel.</p>
+    <p class="adm-note">Roles show on their profile and next to their comments. The first one in the list below that they have is their main one: it colours the ring around their picture. Roles are just badges, so none of them gives access to this panel.</p>
     <label class="searchbar" id="admRoleQ">${icon("search")}<input type="search" placeholder="Search usernames" aria-label="Search usernames" autocomplete="off"></label><div id="admRolePeople"></div>
-    <h2 class="adm-head">All roles</h2><div class="role-list" id="admRoleList"></div>
-    <form class="role-new" id="admRoleNew"><input class="input" name="emoji" maxlength="16" required placeholder="🎬" aria-label="Emoji" autocomplete="off"><input class="input" name="name" maxlength="24" required placeholder="New role name" aria-label="New role name" autocomplete="off"><button class="btn btn-primary">Add</button></form>`;
+    <h2 class="adm-head">All roles</h2><div class="role-rows" id="admRoleList"></div>
+    <form class="role-new" id="admRoleNew"><input class="input" name="emoji" maxlength="16" required placeholder="🎬" aria-label="Emoji" autocomplete="off"><input class="input" name="name" maxlength="24" required placeholder="New role name" aria-label="New role name" autocomplete="off"><select name="look" aria-label="Finish">${lookOptions("gold")}</select><button class="btn btn-primary">Add</button></form>`;
   body.querySelector("#admRoleQ input").addEventListener("input",()=>{clearTimeout(adminSearchTimer);adminSearchTimer=setTimeout(renderRolePeople,250);});
   $("admRoleNew").addEventListener("submit",async e=>{
     e.preventDefault();
     const f=e.target,name=f.name.value.trim().replace(/\s+/g," "),emoji=f.emoji.value.trim();
     if(!name||!emoji)return;
-    const {data,error}=await db.from("roles").insert({name,emoji}).select().single();
+    const {data,error}=await db.from("roles").insert({name,emoji,look:f.look.value}).select().single();
     if(error){toast(error.code==="23505"?`There's already a role called ${name}`:"Couldn't add that role: "+error.message);return;}
     roles.push(data);f.reset();drawRoleList();renderRolePeople();toast(`${name} added`);
   });
   drawRoleList();renderRolePeople();
 }
 function drawRoleList(){
-  $("admRoleList").innerHTML=roles.map(r=>`<span class="role">${roleHTML(r)}<button class="x" data-role-del="${r.id}" aria-label="Delete ${escapeHTML(r.name)}" title="Delete">${icon("x")}</button></span>`).join("");
+  $("admRoleList").innerHTML=roles.map(r=>`<div class="role-row"><span class="role look-${r.look}">${roleHTML(r)}</span><select data-role-look="${r.id}" aria-label="Finish of ${escapeHTML(r.name)}">${lookOptions(r.look)}</select><button class="icon-btn" data-role-del="${r.id}" aria-label="Delete ${escapeHTML(r.name)}" title="Delete">${icon("trash")}</button></div>`).join("");
 }
+$("adminBody").addEventListener("change",async e=>{
+  const role=roles.find(r=>r.id===e.target.dataset.roleLook);if(!role)return;
+  const look=e.target.value,{error}=await db.from("roles").update({look}).eq("id",role.id);
+  if(error)toast("Couldn't change that: "+error.message);else{role.look=look;renderRolePeople();}
+  drawRoleList();document.querySelector(`[data-role-look="${role.id}"]`)?.focus();
+});
 // With nothing typed: the people who already have a role.
 async function renderRolePeople(){
   const typed=()=>($("admRoleQ")?.querySelector("input").value||"").toLowerCase().replace(/[^a-z0-9_]/g,""),q=typed();
@@ -4493,7 +4532,7 @@ async function renderRolePeople(){
   data.forEach(p=>{profiles[p.id]=p;});
   box.innerHTML=data.map(p=>`<div class="adm-row" data-uid="${escapeHTML(p.id)}"><div class="adm-main">
       <div class="adm-user"><div class="adm-main">${avatarHTML(p,"md")}<button class="c-user" data-user="${escapeHTML(p.id)}">${escapeHTML(nameOf(p.id))}</button></div></div>
-      <div class="role-list" role="group" aria-label="Roles for ${escapeHTML(nameOf(p.id))}">${roles.map(r=>`<button class="role" data-role="${r.id}" aria-pressed="${!!given[p.id]?.includes(r.id)}">${roleHTML(r)}</button>`).join("")}</div></div></div>`).join("")
+      <div class="role-list" role="group" aria-label="Roles for ${escapeHTML(nameOf(p.id))}">${roles.map(r=>`<button class="role look-${r.look}" data-role="${r.id}" aria-pressed="${!!given[p.id]?.includes(r.id)}">${roleHTML(r)}</button>`).join("")}</div></div></div>`).join("")
     ||(q?emptyNote("search-x","No accounts match",`Nobody's username contains "${escapeHTML(q)}".`):emptyNote("users","Nobody has a role yet","Search for a username, then tap the roles they should have."));
 }
 $("adminBody").addEventListener("click",async e=>{

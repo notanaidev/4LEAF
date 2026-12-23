@@ -29,3 +29,9 @@ insert into public.roles (emoji, name) values
   ('👑', 'Founder'), ('🤝', 'Co-Founder'), ('🎨', 'Creative Director'), ('💻', 'Developer'), ('🖌️', 'Designer'), ('🛡️', 'Moderator'),
   ('🧪', 'Alpha Tester'), ('🔬', 'Beta Tester'), ('💡', 'Idea Maker'), ('🐛', 'Bug Hunter'), ('⭐', 'Top Creator'), ('🎵', 'Musician'),
   ('✏️', 'Artist'), ('🌱', 'Early Member'), ('💎', 'VIP'), ('🍀', 'Friend of 4leaf');
+
+-- The finish of a role's badge; admins pick it in the moderator panel.
+alter table public.roles add column look text not null default 'silver'
+  check (look in ('gold','holo','midnight','ruby','emerald','sapphire','amethyst','rose','silver','bronze'));
+grant update (look) on public.roles to authenticated;
+create policy "admins restyle roles" on public.roles for update to authenticated using ((select public.is_admin())) with check ((select public.is_admin()));
