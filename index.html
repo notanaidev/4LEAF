@@ -514,7 +514,7 @@ button.role[aria-pressed=false]:hover{background:var(--raise-2)}
 .prof .av.lg{width:104px;height:104px}
 .prof-handle{align-self:end}
 .stats{display:flex;gap:26px;align-self:start}
-.prof:has(.prof-handle[hidden]) .stats{grid-row:1/3;align-self:center}
+.prof:has(.prof-handle[hidden]):has(.role-list[hidden]) .stats{grid-row:1/3;align-self:center}
 .stats:empty{min-height:44px}
 .stats div{display:flex;flex-direction:column;gap:1px}
 .stats b{font:800 20px/1.1 var(--display);letter-spacing:-.02em}
