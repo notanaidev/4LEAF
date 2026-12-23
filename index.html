@@ -3697,7 +3697,7 @@ async function renderProfile(uid){
   const mine=currentUser&&currentUser.id===uid;
   const isFollowing=following.has(uid);
   const u=escapeHTML(uid);
-  $("userProfileAvatar").innerHTML=avatarHTML(p,"lg");$("profileTint").innerHTML=tintHTML(p.avatar_url);
+  $("userProfileAvatar").innerHTML=avatarHTML(p,"lg");$("profileTint").innerHTML=p.avatar_url?.includes("/avatar-anim-")?"":tintHTML(p.avatar_url); // blurring every frame of a moving picture is slow
   $("userProfileName").textContent=p.display_name||"@"+p.username;
   $("userProfileHandle").textContent="@"+p.username;$("userProfileHandle").hidden=!p.display_name;
   const drawRoles=()=>{if($("userProfileActions").dataset.uid!==uid)return;const l=rolesOf(uid);$("userProfileRoles").innerHTML=l.map((r,i)=>`<span class="role look-${r.look}${i?"":" top"}">${roleHTML(r)}</span>`).join("");$("userProfileRoles").hidden=!l.length;$("userProfileAvatar").className=l.length?`role-ring look-${l[0].look}`:"";};
@@ -4793,12 +4793,26 @@ function openAvatarCrop(file){
   };
   img.src=url;
 }
-$("avatarFile").addEventListener("change",()=>{
+// A moving picture (GIF or animated WebP) is used as it is, because cropping would freeze it on one frame.
+async function isMoving(file){
+  if(!/^image\/(gif|webp)$/.test(file.type))return false;
+  const s=new TextDecoder("latin1").decode(await file.arrayBuffer());
+  return file.type==="image/webp"?s.slice(0,64).includes("ANIM"):s.split("\x21\xF9\x04").length>2; // a GIF has one of these per frame
+}
+$("avatarFile").addEventListener("change",async()=>{
   const input=$("avatarFile"),file=input.files[0];
   input.value="";
   if(!file)return;
   setMessage("profileStatus","");
-  try{openAvatarCrop(file);}
+  try{
+    if(await isMoving(file)){
+      if(file.size>5e6)throw new Error("Moving pictures can be up to 5 MB. Try a shorter or smaller one.");
+      if(avatarBlobURL)URL.revokeObjectURL(avatarBlobURL);
+      avatarBlob=file;avatarBlobURL=URL.createObjectURL(file);
+      $("profilePreview").innerHTML=`<img class="av lg" src="${avatarBlobURL}" alt="">`;
+      setMessage("profileStatus","Your moving picture is ready. Save your profile to use it.");
+    }else openAvatarCrop(file);
+  }
   catch(err){setMessage("profileStatus",err.message,"error");}
 });
 $("avatarCropStage").addEventListener("pointerdown",e=>{
@@ -4887,8 +4901,8 @@ $("profileForm").addEventListener("submit",async e=>{
   try{
     let avatar_url=profiles[currentUser.id]?.avatar_url||null;
     if(avatarBlob){
-      const extension=avatarBlob.type==="image/webp"?"webp":avatarBlob.type==="image/png"?"png":"jpg";
-      const path=`${currentUser.id}/avatar-${crypto.randomUUID()}.${extension}`;
+      const extension={"image/webp":"webp","image/png":"png","image/gif":"gif"}[avatarBlob.type]||"jpg";
+      const path=`${currentUser.id}/avatar-${avatarBlob instanceof File?"anim-":""}${crypto.randomUUID()}.${extension}`;
       const {error}=await db.storage.from(BUCKET).upload(path,avatarBlob,{contentType:avatarBlob.type||"image/jpeg",cacheControl:"31536000"});
       if(error)throw error;
       avatar_url=db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
