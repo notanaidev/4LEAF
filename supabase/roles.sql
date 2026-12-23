@@ -35,3 +35,6 @@ alter table public.roles add column look text not null default 'silver'
   check (look in ('gold','holo','midnight','ruby','emerald','sapphire','amethyst','rose','silver','bronze'));
 grant update (look) on public.roles to authenticated;
 create policy "admins restyle roles" on public.roles for update to authenticated using ((select public.is_admin())) with check ((select public.is_admin()));
+
+-- Badges show the name only now, so new roles come without an emoji.
+alter table public.roles alter column emoji drop not null;

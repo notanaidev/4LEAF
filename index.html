@@ -382,26 +382,24 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;res
 /* Roles: badges admins give people */
 .role-list{display:flex;flex-wrap:wrap;gap:9px}
 .role-list[hidden]{display:none}
-/* Role badges (both apps; keep in step): foil and gem finishes, a medallion for the emoji, and a glint that crosses the top one */
-.role{position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:center;gap:9px;min-height:40px;padding:4px 16px 4px 5px;border-radius:13px;font-size:14.5px;font-weight:750;letter-spacing:-.01em;line-height:1.15;color:var(--rt);background:var(--rf);background-size:200% 100%;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1.5px 0 rgba(0,0,0,.28),inset 0 0 0 1px var(--re,rgba(255,255,255,.18)),0 5px 18px -4px var(--rg)}
-.role i{flex:none;width:30px;height:30px;display:grid;place-items:center;border-radius:9px;font-style:normal;font-size:17px;line-height:1;background:var(--rc,rgba(0,0,0,.24));box-shadow:inset 0 1.5px 3px rgba(0,0,0,.35),0 1px 0 rgba(255,255,255,.28)}
-.look-gold{--rf:linear-gradient(105deg,#e2a92f,#ffe596 20%,#fffae0 32%,#f2c44c 48%,#d99b28 66%,#ffe28c 84%,#e0a632);--rt:#3a2300;--rg:rgba(255,196,60,.6);--rc:rgba(110,62,0,.3)}
-.look-holo{--rf:linear-gradient(105deg,#8ff0ff,#c5b3ff 17%,#ffbfe6 34%,#ffe79a 50%,#b4f7cd 66%,#9fb8ff 83%,#8ff0ff);--rt:#1d1145;--rg:rgba(196,160,255,.7);--rc:rgba(255,255,255,.5)}
-.look-midnight{--rf:linear-gradient(105deg,#08080f,#2c2b40 28%,#12111d 48%,#33304a 72%,#08080f);--rt:#ffe09a;--rg:rgba(255,205,110,.34);--re:#d6a748;--rc:linear-gradient(135deg,#ffe9ae,#b98422)}
+/* Role badges (both apps; keep in step): foil and gem finishes and a glint that crosses the top one */
+.role{position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:center;min-height:36px;padding:4px 15px;border-radius:11px;font-size:14.5px;font-weight:750;letter-spacing:-.01em;line-height:1.15;color:var(--rt);background:var(--rf);background-size:200% 100%;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1.5px 0 rgba(0,0,0,.28),inset 0 0 0 1px var(--re,rgba(255,255,255,.18)),0 5px 18px -4px var(--rg)}
+.look-gold{--rf:linear-gradient(105deg,#e2a92f,#ffe596 20%,#fffae0 32%,#f2c44c 48%,#d99b28 66%,#ffe28c 84%,#e0a632);--rt:#3a2300;--rg:rgba(255,196,60,.6);}
+.look-holo{--rf:linear-gradient(105deg,#8ff0ff,#c5b3ff 17%,#ffbfe6 34%,#ffe79a 50%,#b4f7cd 66%,#9fb8ff 83%,#8ff0ff);--rt:#1d1145;--rg:rgba(196,160,255,.7);}
+.look-midnight{--rf:linear-gradient(105deg,#08080f,#2c2b40 28%,#12111d 48%,#33304a 72%,#08080f);--rt:#ffe09a;--rg:rgba(255,205,110,.34);--re:#d6a748;}
 .look-ruby{--rf:linear-gradient(105deg,#8a0c2d,#d62a53 28%,#a8123b 48%,#d92f59 72%,#7c0a27);--rt:#fff;--rg:rgba(240,40,90,.6)}
 .look-emerald{--rf:linear-gradient(105deg,#04563a,#0c7f54 28%,#066143 48%,#0e8458 72%,#034a31);--rt:#fff;--rg:rgba(20,200,130,.5)}
 .look-sapphire{--rf:linear-gradient(105deg,#12309a,#2f66e8 28%,#1a41bd 48%,#326aeb 72%,#0f2a86);--rt:#fff;--rg:rgba(60,120,255,.6)}
 .look-amethyst{--rf:linear-gradient(105deg,#4b1591,#8b41ea 28%,#6323bd 48%,#8d45ec 72%,#3f107c);--rt:#fff;--rg:rgba(150,80,255,.6)}
-.look-rose{--rf:linear-gradient(105deg,#eba793,#ffd9cd 20%,#fff2ec 32%,#f0b2a0 48%,#e0957f 66%,#ffd3c5 84%,#e9a48f);--rt:#4a1409;--rg:rgba(255,160,135,.5);--rc:rgba(120,40,20,.24)}
-.look-silver{--rf:linear-gradient(105deg,#b9c3cf,#eef2f7 20%,#fff 32%,#c9d2dc 48%,#a9b4c1 66%,#eaeff5 84%,#b7c1cd);--rt:#1a222d;--rg:rgba(200,215,235,.42);--rc:rgba(30,45,65,.2)}
-.look-bronze{--rf:linear-gradient(105deg,#cb8950,#f0bd8b 20%,#fbdcba 32%,#d99a63 48%,#c07e45 66%,#efbb88 84%,#c8864d);--rt:#2f1400;--rg:rgba(225,145,80,.45);--rc:rgba(80,35,0,.28)}
+.look-rose{--rf:linear-gradient(105deg,#eba793,#ffd9cd 20%,#fff2ec 32%,#f0b2a0 48%,#e0957f 66%,#ffd3c5 84%,#e9a48f);--rt:#4a1409;--rg:rgba(255,160,135,.5);}
+.look-silver{--rf:linear-gradient(105deg,#b9c3cf,#eef2f7 20%,#fff 32%,#c9d2dc 48%,#a9b4c1 66%,#eaeff5 84%,#b7c1cd);--rt:#1a222d;--rg:rgba(200,215,235,.42);}
+.look-bronze{--rf:linear-gradient(105deg,#cb8950,#f0bd8b 20%,#fbdcba 32%,#d99a63 48%,#c07e45 66%,#efbb88 84%,#c8864d);--rt:#2f1400;--rg:rgba(225,145,80,.45);}
 .role.top::after{content:"";position:absolute;z-index:1;inset:-20% auto -20% 0;width:46px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);transform:translateX(-80px) skewX(-20deg);animation:glint 6s .6s ease-in-out infinite;pointer-events:none}
 .role.look-holo{animation:holo 9s linear infinite}
 @keyframes glint{0%{transform:translateX(-80px) skewX(-20deg)}22%,100%{transform:translateX(420px) skewX(-20deg)}}
 @keyframes holo{to{background-position:-200% 0}}
 /* small, beside a name */
-.role.mini{min-height:20px;gap:4px;padding:1px 8px 1px 3px;border-radius:7px;font-size:11px;font-weight:750;vertical-align:middle;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(0,0,0,.2),inset 0 0 0 1px var(--re,transparent)}
-.role.mini i{width:auto;height:auto;font-size:11.5px;background:none;box-shadow:none}
+.role.mini{min-height:20px;padding:1px 8px;border-radius:7px;font-size:11px;font-weight:750;vertical-align:middle;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(0,0,0,.2),inset 0 0 0 1px var(--re,transparent)}
 /* a ring in the finish of someone's top role around their picture */
 .role-ring{position:relative;display:block;padding:9px;border-radius:50%;background:var(--rf);background-size:200% 100%;box-shadow:0 0 34px -4px var(--rg)}
 .role-ring .av,.role-ring .avatar{box-shadow:0 0 0 4px var(--ink)}
@@ -409,7 +407,6 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;res
 @media (prefers-reduced-motion:reduce){.role.top::after{display:none}.role.look-holo,.role-ring.look-holo{animation:none}}
 /* in the moderator panel */
 button.role[aria-pressed=false]{background:var(--raise);color:var(--soft);font-weight:600;box-shadow:none}
-button.role[aria-pressed=false] i{background:none;box-shadow:none}
 button.role[aria-pressed=false]:hover{background:var(--raise-2)}
 .role-rows{display:grid;gap:8px}
 .role-row{display:flex;align-items:center;gap:8px}
@@ -418,8 +415,7 @@ button.role[aria-pressed=false]:hover{background:var(--raise-2)}
 .adm-head{margin:28px 0 10px;font-size:17px;font-weight:700}
 .adm-note{margin:0 0 14px;color:var(--muted);font-size:14px}
 .role-new{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 24px}
-.role-new input:first-child{width:68px;text-align:center;flex:none}
-.role-new input:nth-child(2){flex:1;min-width:150px}
+.role-new input{flex:1;min-width:150px}
 .role-new select{height:auto}
 .adm-user .adm-main{flex-direction:row;align-items:center;gap:10px}
 .adm-user .adm-actions{margin:0 0 0 auto}
@@ -900,10 +896,9 @@ label.gif-btn{cursor:pointer}
 .ob-chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
 .ob-sub{margin:32px 0 0;font-size:13px;font-weight:600;color:var(--muted)}
 .ob-sub+.ob-chips{margin-top:12px}
-.ob-chip{display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 18px 0 14px;border-radius:999px;background:var(--raise);border:1.5px solid var(--line);font-size:15px;font-weight:600;transition:background .15s,border-color .15s,color .15s,transform .12s var(--ease)}
+.ob-chip{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 18px;border-radius:999px;background:var(--raise);border:1.5px solid var(--line);font-size:15px;font-weight:600;transition:background .15s,border-color .15s,color .15s,transform .12s var(--ease)}
 .ob-chip:hover{border-color:var(--line-2)}
 .ob-chip:active{transform:scale(.95)}
-.ob-chip .e{font-size:20px;line-height:1}
 .ob-chip svg.i{width:0;height:16px;margin-left:-8px;opacity:0;transition:width .15s,margin .15s,opacity .15s}
 .ob-chip[aria-pressed=true]{background:var(--paper);border-color:var(--paper);color:var(--ink)}
 .ob-chip[aria-pressed=true] svg.i{width:16px;margin-left:0;opacity:1}
@@ -4460,7 +4455,7 @@ loadRoles(); // comments show them too
 const LOOKS=["gold","holo","midnight","ruby","emerald","sapphire","amethyst","rose","silver","bronze"];
 const LOOK_NAMES={holo:"Holographic",rose:"Rose gold"};
 const lookOptions=on=>LOOKS.map(l=>`<option value="${l}"${l===on?" selected":""}>${LOOK_NAMES[l]||l[0].toUpperCase()+l.slice(1)}</option>`).join("");
-const roleHTML=r=>`<i aria-hidden="true">${escapeHTML(r.emoji)}</i>${escapeHTML(r.name)}`;
+const roleHTML=r=>escapeHTML(r.name);
 // Beside a name there's room for one: the first of their roles in the panel's list.
 const topRoleHTML=uid=>{const l=rolesOf(uid);return l.length?` <span class="role mini look-${l[0].look}" title="${escapeHTML(l.map(r=>r.name).join(", "))}">${roleHTML(l[0])}</span>`:"";};
 async function renderAdminRoles(){
@@ -4471,13 +4466,13 @@ async function renderAdminRoles(){
     <p class="adm-note">Roles show on their profile and next to their comments. The first one in the list below that they have is their main one: it colours the ring around their picture. Roles are just badges, so none of them gives access to this panel.</p>
     <label class="searchbar" id="admRoleQ">${icon("search")}<input type="search" placeholder="Search usernames" aria-label="Search usernames" autocomplete="off"></label><div id="admRolePeople"></div>
     <h2 class="adm-head">All roles</h2><div class="role-rows" id="admRoleList"></div>
-    <form class="role-new" id="admRoleNew"><input class="input" name="emoji" maxlength="16" required placeholder="🎬" aria-label="Emoji" autocomplete="off"><input class="input" name="name" maxlength="24" required placeholder="New role name" aria-label="New role name" autocomplete="off"><select name="look" aria-label="Finish">${lookOptions("gold")}</select><button class="btn btn-primary">Add</button></form>`;
+    <form class="role-new" id="admRoleNew"><input class="input" name="name" maxlength="24" required placeholder="New role name" aria-label="New role name" autocomplete="off"><select name="look" aria-label="Finish">${lookOptions("gold")}</select><button class="btn btn-primary">Add</button></form>`;
   body.querySelector("#admRoleQ input").addEventListener("input",()=>{clearTimeout(adminSearchTimer);adminSearchTimer=setTimeout(renderRolePeople,250);});
   $("admRoleNew").addEventListener("submit",async e=>{
     e.preventDefault();
-    const f=e.target,name=f.name.value.trim().replace(/\s+/g," "),emoji=f.emoji.value.trim();
-    if(!name||!emoji)return;
-    const {data,error}=await db.from("roles").insert({name,emoji,look:f.look.value}).select().single();
+    const f=e.target,name=f.name.value.trim().replace(/\s+/g," ");
+    if(!name)return;
+    const {data,error}=await db.from("roles").insert({name,look:f.look.value}).select().single();
     if(error){toast(error.code==="23505"?`There's already a role called ${name}`:"Couldn't add that role: "+error.message);return;}
     roles.push(data);f.reset();drawRoleList();renderRolePeople();toast(`${name} added`);
   });
@@ -5329,7 +5324,7 @@ function bulkRowHTML(i){
   </li>`;
 }
 function bulkRender(){$("bulkList").innerHTML=bulkItems.filter(i=>i.state!=="removed").map(bulkRowHTML).join("");bulkItems.forEach(bulkRow);bulkProgress();}
-const BULK_LABEL={queued:"Waiting",uploading:"Uploading",uploaded:"Uploaded",posting:"Posting…",posted:"Posted ✓",failed:"Failed"};
+const BULK_LABEL={queued:"Waiting",uploading:"Uploading",uploaded:"Uploaded",posting:"Posting…",posted:"Posted",failed:"Failed"};
 function bulkRow(i){
   const el=$("bulkList").querySelector(`[data-k="${i.k}"]`);
   if(!el)return;
@@ -5628,14 +5623,14 @@ async function goHome(){
 // ---------- Welcome screen ----------
 // Four steps, four leaves: each finished step grows a leaf on the clover.
 const OB_CATS=[
-  ["comedy","😂","Comedy",["comedy","funny"]],["music","🎵","Music",["music","singing"]],
-  ["dance","💃","Dance",["dance","dancechallenge"]],["gaming","🎮","Gaming",["gaming","gamer"]],
-  ["kpop","🫶","K-pop",["kpop","kpopfyp"]],["sports","⚽","Sports",["sports","football"]],
-  ["food","🍜","Food",["food","recipe"]],["beauty","💄","Beauty",["beauty","makeup"]],
-  ["fashion","👗","Fashion",["fashion","ootd"]],["animals","🐶","Animals",["animals","pets"]],
-  ["art","🎨","Art",["art","drawing"]],["travel","✈️","Travel",["travel","explore"]],
-  ["edits","🎬","Edits",["edit","edits"]],["fitness","💪","Fitness",["fitness","gym"]],
-  ["study","📚","Study",["study","studytok"]],["diy","🛠️","DIY",["diy","howto"]]
+  ["comedy","Comedy",["comedy","funny"]],["music","Music",["music","singing"]],
+  ["dance","Dance",["dance","dancechallenge"]],["gaming","Gaming",["gaming","gamer"]],
+  ["kpop","K-pop",["kpop","kpopfyp"]],["sports","Sports",["sports","football"]],
+  ["food","Food",["food","recipe"]],["beauty","Beauty",["beauty","makeup"]],
+  ["fashion","Fashion",["fashion","ootd"]],["animals","Animals",["animals","pets"]],
+  ["art","Art",["art","drawing"]],["travel","Travel",["travel","explore"]],
+  ["edits","Edits",["edit","edits"]],["fitness","Fitness",["fitness","gym"]],
+  ["study","Study",["study","studytok"]],["diy","DIY",["diy","howto"]]
 ];
 // Leaves fill clockwise from the top left.
 function cloverSVG(filled,extra=""){
@@ -5654,8 +5649,8 @@ function openOnboarding(){
   const p=profiles[currentUser.id];
   ob.step=0;ob.picked=new Set();ob.tags=new Set();ob.suggest=null;
   const saved=new Set(p?.interests||[]);
-  OB_CATS.forEach(([k,,,tags])=>{if(tags.some(t=>saved.has(t)))ob.picked.add(k);});
-  saved.forEach(t=>{if(!OB_CATS.some(c=>c[3].includes(t)))ob.tags.add(t);});
+  OB_CATS.forEach(([k,,tags])=>{if(tags.some(t=>saved.has(t)))ob.picked.add(k);});
+  saved.forEach(t=>{if(!OB_CATS.some(c=>c[2].includes(t)))ob.tags.add(t);});
   $("onboard").hidden=false;
   document.body.classList.add("ob-open");
   activeVideo?.pause();
@@ -5663,7 +5658,7 @@ function openOnboarding(){
 }
 function obInterests(){
   const tags=[];
-  OB_CATS.forEach(([k,,,t])=>{if(ob.picked.has(k))tags.push(...t);});
+  OB_CATS.forEach(([k,,t])=>{if(ob.picked.has(k))tags.push(...t);});
   ob.tags.forEach(t=>tags.push(t));
   return [...new Set(tags)].slice(0,20);
 }
@@ -5689,8 +5684,8 @@ function obRender(){
       if(idea&&!$("obName").value){$("obName").value=idea;obCheckName();}
     }
   }else if(step===1){
-    const chip=([k,e,label])=>`<button class="ob-chip" type="button" data-cat="${k}" aria-pressed="${ob.picked.has(k)}"><span class="e" aria-hidden="true">${e}</span>${label}${icon("check")}</button>`;
-    const popular=trendingTags(8).map(([t])=>t).filter(t=>!OB_CATS.some(c=>c[3].includes(t)));
+    const chip=([k,label])=>`<button class="ob-chip" type="button" data-cat="${k}" aria-pressed="${ob.picked.has(k)}">${label}${icon("check")}</button>`;
+    const popular=trendingTags(8).map(([t])=>t).filter(t=>!OB_CATS.some(c=>c[2].includes(t)));
     const extra=[...new Set([...popular,...ob.tags])];
     body.innerHTML=`<h1 id="obTitle" tabindex="-1">What are you into?</h1>
       <p class="ob-lede">Pick a few. You'll see more videos like these.</p>
@@ -5704,7 +5699,7 @@ function obRender(){
     $("obNext").textContent="Continue";$("obNext").disabled=false;
     obLoadPeople();
   }else{
-    const names=OB_CATS.filter(c=>ob.picked.has(c[0])).map(c=>c[2]);
+    const names=OB_CATS.filter(c=>ob.picked.has(c[0])).map(c=>c[1]);
     const list=names.length>2?names.slice(0,-1).join(", ")+" and "+names.at(-1):names.join(" and ");
     body.innerHTML=`<div class="ob-hero">${cloverSVG(4,"bloom")}</div>
       <h1 id="obTitle" tabindex="-1">Your feed is ready</h1>
